@@ -2,18 +2,19 @@ import React, { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { corta, hoyISO } from "../lib/fechas";
 import { C, F } from "../lib/tema";
+import type { Sugerencia } from "../lib/progresion";
 import type { Ejercicio } from "../lib/tipos";
 import { Etiqueta, Tarjeta, toque } from "./ui";
 
 type P = {
   e: Ejercicio; n: number; hechas: boolean[]; historial: { fecha: string; kg: number }[];
-  onSerie: (i: number, kg: number | null) => void; onPeso: (kg: number) => void;
+  onSerie: (i: number, kg: number | null) => void; onPeso: (kg: number) => void; sug?: Sugerencia;
 };
 
-export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso }: P) {
+export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso, sug }: P) {
   const deHoy = historial.find((x) => x.fecha === hoyISO());
   const anterior = [...historial].reverse().find((x) => x.fecha !== hoyISO());
-  const [kg, setKg] = useState<string>(deHoy ? String(deHoy.kg) : anterior ? String(anterior.kg) : "");
+  const [kg, setKg] = useState<string>(deHoy ? String(deHoy.kg) : sug ? String(sug.kg) : anterior ? String(anterior.kg) : "");
   const [abierto, setAbierto] = useState(false);
   const nOk = hechas.filter(Boolean).length;
   const listo = nOk === e.series;
@@ -41,11 +42,16 @@ export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso }: P) {
             <TextInput value={kg} onChangeText={setKg} onEndEditing={() => { const v = num(); if (v !== null) onPeso(v); }}
               keyboardType="decimal-pad" placeholder="0" placeholderTextColor={C.soft} style={s.kg}
               accessibilityLabel={"Peso en kilos para " + e.nombre} selectTextOnFocus />
-            <Text style={s.kgU}>kg</Text>
+            <Text style={s.kgU}>{e.porMano ? "kg c/u" : "kg"}</Text>
           </View>
           <Pressable accessibilityLabel="Subir 2,5 kilos" onPress={() => paso(2.5)} style={s.paso}><Text style={s.pasoT}>+</Text></Pressable>
-          <Text style={s.ult} numberOfLines={2}>{anterior ? `Última vez\n${anterior.kg} kg · ${corta(anterior.fecha)}` : "Primera vez:\narrancá liviano"}</Text>
+          <Text style={s.ult} numberOfLines={2}>{anterior ? `Última vez\n${anterior.kg} kg · ${corta(anterior.fecha)}` : sug ? "Primera vez" : "Primera vez:\narrancá liviano"}</Text>
         </View>
+      ) : null}
+      {e.conPeso && sug && !deHoy ? (
+        <Text style={[s.sug, { color: sug.tipo === "sube" ? C.ok : sug.tipo === "baja" ? C.warn : C.soft }]}>
+          {sug.tipo === "sube" ? "↑ " : sug.tipo === "baja" ? "↓ " : sug.tipo === "inicio" ? "★ " : "= "}Hoy {sug.kg} kg{e.porMano ? " c/u" : ""}: {sug.motivo}
+        </Text>
       ) : null}
 
       <View style={s.series}>
@@ -87,6 +93,7 @@ const s = StyleSheet.create({
   kg: { color: C.ink, fontFamily: F.titulo, fontSize: 26, width: 58, textAlign: "right", height: 44, paddingVertical: 0 },
   kgU: { color: C.soft, fontFamily: F.medio, fontSize: 13, marginLeft: 4 },
   ult: { flex: 1, color: C.soft, fontFamily: F.texto, fontSize: 12, lineHeight: 16, marginLeft: 4 },
+  sug: { fontFamily: F.medio, fontSize: 13, marginTop: 8, lineHeight: 18 },
   series: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
   serie: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
   serieOk: { backgroundColor: C.ok, borderColor: C.ok },

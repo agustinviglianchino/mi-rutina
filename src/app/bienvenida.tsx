@@ -35,7 +35,7 @@ export default function Bienvenida() {
   };
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
   const fin = () => { app.crearPlan(p); router.replace("/"); };
-  const pasos = 8;
+  const pasos = 9;
   const atras = () => setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
 
   return (
@@ -134,22 +134,49 @@ export default function Bienvenida() {
 
         {paso === 7 ? (
           <View>
-            <Text style={s.h2}>¿Alguna zona para cuidar?</Text>
-            <Text style={s.p}>Evitamos los ejercicios que más la cargan. Podés elegir varias o ninguna.</Text>
-            {ZONAS.map((z) => (
-              <Op key={z.id} on={p.cuidar.includes(z.id)} t={z.t}
-                onPress={() => set({ cuidar: p.cuidar.includes(z.id) ? p.cuidar.filter((x) => x !== z.id) : [...p.cuidar, z.id] })} />
-            ))}
+            <Text style={s.h2}>Tus datos</Text>
+            <Text style={s.p}>Con esto calculamos con cuánto peso empezar en cada ejercicio. Después la app lo va ajustando según cómo te vaya.</Text>
+            <Text style={s.lbl}>Sexo</Text>
+            <View style={s.nums}>
+              {([["hombre", "Hombre"], ["mujer", "Mujer"], ["otro", "Prefiero no decir"]] as const).map(([id, t]) => (
+                <Pressable key={id} onPress={() => { toque(); set({ sexo: id }); }} style={[s.num, { paddingVertical: 12 }, p.sexo === id && s.opOn]} accessibilityRole="button" accessibilityState={{ selected: p.sexo === id }}>
+                  <Text style={[s.opT, { textAlign: "center" }]}>{t}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.lbl}>Edad</Text>
+                <TextInput value={p.edad ? String(p.edad) : ""} onChangeText={(v) => set({ edad: parseInt(v.replace(/\D/g, ""), 10) || undefined })} keyboardType="number-pad" placeholder="Ej.: 35" placeholderTextColor={C.soft} style={s.input} maxLength={2} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.lbl}>Peso (kg)</Text>
+                <TextInput value={p.pesoCorporal ? String(p.pesoCorporal) : ""} onChangeText={(v) => set({ pesoCorporal: parseInt(v.replace(/\D/g, ""), 10) || undefined })} keyboardType="number-pad" placeholder="Ej.: 78" placeholderTextColor={C.soft} style={s.input} maxLength={3} />
+              </View>
+            </View>
+            <Text style={s.aviso}>Es una estimación prudente: arrancá con eso y, si te sobra mucho o te cuesta, ajustalo con los botones − / +. Si no querés completar, seguí igual y arrancás eligiendo vos el peso.</Text>
             <Boton onPress={() => setPaso(8)}>Seguir</Boton>
           </View>
         ) : null}
 
         {paso === 8 ? (
           <View>
+            <Text style={s.h2}>¿Alguna zona para cuidar?</Text>
+            <Text style={s.p}>Evitamos los ejercicios que más la cargan. Podés elegir varias o ninguna.</Text>
+            {ZONAS.map((z) => (
+              <Op key={z.id} on={p.cuidar.includes(z.id)} t={z.t}
+                onPress={() => set({ cuidar: p.cuidar.includes(z.id) ? p.cuidar.filter((x) => x !== z.id) : [...p.cuidar, z.id] })} />
+            ))}
+            <Boton onPress={() => setPaso(9)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 9 ? (
+          <View>
             <Text style={s.h2}>Listo{p.nombre ? ", " + p.nombre : ""} 💪</Text>
             <Text style={s.p}>
               {conDeporte ? nombreDeporte(p.deporte) + " (" + NIVELES_DEPORTE.find((n) => n.id === p.nivelDeporte)?.t.toLowerCase() + ", " + TEMPORADAS.find((n) => n.id === p.temporada)?.t.toLowerCase() + ") · " : ""}{objs.map((o) => OBJETIVOS.find((x) => x.id === o)?.t).join(" + ")} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
-              {p.cuidar.length ? " · cuidando " + p.cuidar.map((z) => ZONAS.find((x) => x.id === z)?.t.toLowerCase()).join(", ") : ""}
+              {p.pesoCorporal ? " · " + p.pesoCorporal + " kg" : ""}{p.cuidar.length ? " · cuidando " + p.cuidar.map((z) => ZONAS.find((x) => x.id === z)?.t.toLowerCase()).join(", ") : ""}
             </Text>
             <Text style={s.aviso}>Esta rutina es orientativa y no reemplaza a un profesor ni a un médico. Si tenés una lesión o una condición de salud, consultá antes de empezar.</Text>
             <Boton onPress={fin}>Armar mi rutina</Boton>
@@ -183,5 +210,6 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14 },
   dep: { width: "31%", flexGrow: 1, alignItems: "center", gap: 4, backgroundColor: C.card, borderWidth: 2, borderColor: C.line, borderRadius: 16, paddingVertical: 14 },
   depT: { color: C.ink, fontFamily: F.fuerte, fontSize: 13, textAlign: "center" },
+  lbl: { color: C.ink, fontFamily: F.fuerte, fontSize: 14, marginTop: 18 },
   numT: { color: C.ink, fontFamily: F.titulo, fontSize: 40 },
 });

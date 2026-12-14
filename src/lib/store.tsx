@@ -31,6 +31,8 @@ const nueva = (dia: string): Sesion => ({ fecha: hoyISO(), dia, hechas: {}, mov:
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [planBase, setPlan] = useState<Plan | null>(null);
+  const planBaseRef = useRef<Plan | null>(null);
+  planBaseRef.current = planBase;
   const [datos, setDatos] = useState<Datos>(VACIO);
   const [listo, setListo] = useState(false);
   const [planNuevo, setPlanNuevo] = useState(false);
@@ -92,9 +94,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const kg = (d.pesos[eid] || []).find((x) => x.fecha === hoyISO())?.kg || 0;
         volumen += kg * h.filter(Boolean).length;
       }
+      // Marca si completó todas las series con el peso de hoy (para sugerir el próximo).
+      const plan = d.fuente === "propia" ? d.planPropio : planBaseRef.current;
+      const pesos = { ...d.pesos };
+      for (const ej of plan?.dias.find((x) => x.id === dia)?.ejercicios || []) {
+        const h = pesos[ej.id]; const hoy = h?.find((x) => x.fecha === hoyISO());
+        if (h && hoy) pesos[ej.id] = h.map((x) => x === hoy ? { ...x, completas: (s.hechas[ej.id] || []).filter(Boolean).length >= ej.series } : x);
+      }
       const reg = [...d.registro.filter((r) => r.fecha !== hoyISO()),
         { fecha: hoyISO(), dia, energia: s.energia, molestias: s.molestias, series, volumen }].slice(-400);
-      return { ...d, registro: reg };
+      return { ...d, pesos, registro: reg };
     });
   }, []);
 

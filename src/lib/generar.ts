@@ -1,5 +1,6 @@
 import { EJERCICIOS, type Ej, type Lugar, type Patron, type Zona } from "../data/ejercicios";
 import { hoyISO } from "./fechas";
+import { kgInicial } from "./progresion";
 import type { Dia, Ejercicio, Item, Plan } from "./tipos";
 
 export type Objetivo = "rendimiento" | "prevencion" | "fuerza" | "musculo" | "grasa" | "lesion" | "padel";
@@ -10,6 +11,7 @@ export type Perfil = {
   nombre: string; objetivo: Objetivo; dias: 2 | 3 | 4 | 5; nivel: 1 | 2 | 3; lugar: Lugar; cuidar: Zona[];
   deporte?: Deporte; nivelDeporte?: NivelDeporte; temporada?: Temporada;
   extras?: Objetivo[]; // objetivos adicionales al principal
+  sexo?: "hombre" | "mujer" | "otro"; edad?: number; pesoCorporal?: number;
 };
 const tiene = (p: Perfil, o: Objetivo) => p.objetivo === o || !!p.extras?.includes(o);
 
@@ -111,7 +113,7 @@ export function alternativas(p: Perfil | null, patron: Patron): Ej[] {
   return EJERCICIOS.filter((e) => e.patron === patron && (!p || (e.lugar.includes(p.lugar) && !e.evita.some((z) => p.cuidar.includes(z)))));
 }
 
-export function aEjercicio(e: Ej, obj: Objetivo, nivel: number, principal: boolean): Ejercicio {
+export function aEjercicio(e: Ej, obj: Objetivo, nivel: number, principal: boolean, perfil?: Perfil | null): Ejercicio {
   const d = DOSIS[obj];
   const series = obj === "lesion" ? 2 : principal ? (nivel === 1 ? 3 : nivel === 2 ? 3 : 4) : nivel === 3 ? 3 : 2;
   const prev = e.patron.startsWith("prevencion");
@@ -120,6 +122,8 @@ export function aEjercicio(e: Ej, obj: Objetivo, nivel: number, principal: boole
     id: e.id, nombre: e.nombre, series: e.id === "bici-intervalos" ? 6 : prev ? 2 : series, reps: e.patron === "potencia" ? (e.id === "swing" ? "10" : "5–6") : reps, descanso: principal ? d.desc : d.descAcc,
     sugerido: e.patron === "potencia" ? "Explosivo, máxima calidad" : e.conPeso ? d.sug : e.tiempo ? "A tu ritmo" : "Con tu peso", conPeso: e.conPeso, etiqueta: prev ? "Prevención" : null, grupo: null,
     video: e.video || e.nombre, como: e.como,
+    carga: e.carga, porMano: e.porMano,
+    inicioKg: perfil ? kgInicial(e, perfil, principal ? d.reps : d.repsAcc) : null,
   };
 }
 
@@ -163,7 +167,7 @@ export function generarPlan(p0: Perfil): Plan {
       const e = elegir(p, pat, usados, i);
       if (!e || ej.some((x) => x.id === e.id)) return;
       usados.add(e.id);
-      ej.push(aEjercicio(e, p.objetivo, p.nivel, PRINCIPALES.includes(pat)));
+      ej.push(aEjercicio(e, p.objetivo, p.nivel, PRINCIPALES.includes(pat), p));
     });
     const inferior = d.patrones.filter((x) => ["sentadilla", "bisagra", "unilateral", "gemelo", "potencia", "lateral"].includes(x)).length >= d.patrones.length / 2;
     if (p.temporada === "competencia") ej.forEach((x) => { x.series = Math.max(2, x.series - 1); });

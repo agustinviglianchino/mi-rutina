@@ -7,6 +7,7 @@ import { Boton, Fila, Seccion, Tarjeta, toque } from "../../components/ui";
 import { DIAS, hoyISO } from "../../lib/fechas";
 import { useApp } from "../../lib/store";
 import { C, F } from "../../lib/tema";
+import { sugerir } from "../../lib/progresion";
 import { useTimer } from "../../lib/timer";
 
 const CARAS = ["😫", "😕", "😐", "🙂", "💪"];
@@ -44,6 +45,10 @@ export default function Hoy() {
   const pct = tot ? Math.min(100, Math.round((ok / tot) * 100)) : 0;
   const movHecha = dia.movilidad.every((_, i) => ses.mov[i]);
   const f0 = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+  const ultimo = app.datos.registro[app.datos.registro.length - 1];
+  const huboMolestias = !!ultimo?.molestias && !/^(nada|ninguna?|no|0|-)\.?$/i.test(ultimo.molestias.trim());
+  const lento = app.datos.fuente === "propia" ? app.datos.perfil?.objetivo === "lesion" : true;
+  const cargaDe = (e: { id: string; carga?: string }) => e.carga || (/swing/.test(e.id) ? "rusa" : /jalon|triceps|face|polea|femoral/.test(e.id) ? "maquina" : /press-pecho|press-hombro|remo|curl|farmer|goblet/.test(e.id) ? "mancuerna" : "barra");
   const fecha = f0.charAt(0).toUpperCase() + f0.slice(1).toLowerCase();
 
   return (
@@ -102,6 +107,7 @@ export default function Hoy() {
         {dia.ejercicios.map((e, n) => (
           <EjercicioCard key={dia.id + e.id} e={e} n={n + 1} hechas={ses.hechas[e.id] || []} historial={app.datos.pesos[e.id] || []}
             onPeso={(kg) => app.ponerPeso(e.id, kg)}
+            sug={e.conPeso ? sugerir(app.datos.pesos[e.id] || [], { carga: cargaDe(e), inicioKg: e.inicioKg, lento, molestias: huboMolestias, descarga: sem === plan.semanas }) : null}
             onSerie={(i, kg) => {
               const marcar = !(ses.hechas[e.id] || [])[i];
               app.editarSesion(dia.id, (x) => { const h = (x.hechas[e.id] || []).slice(); h[i] = !h[i]; return { ...x, hechas: { ...x.hechas, [e.id]: h } }; });

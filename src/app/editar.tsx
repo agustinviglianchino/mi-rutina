@@ -43,7 +43,7 @@ export default function Editar() {
     if (!picker) return;
     cambiar((p) => {
       const d = p.dias[picker.dia];
-      const nuevo = aEjercicio(e, obj, nivel, PRINC.includes(e.patron));
+      const nuevo = aEjercicio(e, obj, nivel, PRINC.includes(e.patron), app.datos.perfil);
       if (picker.idx === null) d.ejercicios.push(nuevo);
       else d.ejercicios[picker.idx] = { ...nuevo, series: d.ejercicios[picker.idx].series };
     });

@@ -6,12 +6,31 @@ export type Patron =
   | "prevencion_hombro" | "prevencion_isquios" | "prevencion_aductor";
 export type Lugar = "gym" | "mancuernas" | "peso";
 export type Zona = "rodilla" | "hombro" | "espalda" | "muneca";
+export type Carga = "barra" | "mancuerna" | "maquina" | "rusa" | "otro";
 export type Ej = {
   id: string; nombre: string; patron: Patron; lugar: Lugar[]; nivel: 1 | 2 | 3; conPeso: boolean;
   evita: Zona[]; tiempo?: boolean; como: string; video?: string;
+  carga?: Carga; ratio?: number; porMano?: boolean; superior?: boolean;
 };
 
-export const EJERCICIOS: Ej[] = [
+// Peso para empezar, como fracción del peso corporal, para un hombre de nivel intermedio
+// haciendo ~10 repeticiones con 3 de reserva. Es una estimación conservadora: se ajusta con lo que anote.
+const INICIO: Record<string, [Carga, number, boolean?, boolean?]> = {
+  // id: [tipo de carga, ratio, por mano, tren superior]
+  "sentadilla-barra": ["barra", 0.8], goblet: ["mancuerna", 0.25], prensa: ["maquina", 1.3],
+  "rumano-barra": ["barra", 0.8], "rumano-mancuernas": ["mancuerna", 0.25, true], "hip-thrust": ["barra", 0.8],
+  "curl-femoral": ["maquina", 0.4], "zancada-atras": ["mancuerna", 0.12, true], bulgara: ["mancuerna", 0.1, true],
+  "step-up": ["mancuerna", 0.1, true], "rumano-una": ["mancuerna", 0.15, true],
+  "press-banca": ["barra", 0.6, false, true], "press-mancuernas": ["mancuerna", 0.22, true, true],
+  "press-hombros": ["mancuerna", 0.13, true, true], "remo-mancuerna": ["mancuerna", 0.25, false, true],
+  "remo-polea": ["maquina", 0.6, false, true], jalon: ["maquina", 0.6, false, true], "face-pull": ["maquina", 0.15, false, true],
+  "pullover-mancuerna": ["mancuerna", 0.15, false, true], curl: ["mancuerna", 0.1, true, true],
+  "triceps-polea": ["maquina", 0.25, false, true], "triceps-frances": ["mancuerna", 0.15, false, true],
+  swing: ["rusa", 0.16], lenador: ["maquina", 0.15, false, true], farmer: ["mancuerna", 0.25, true],
+  lanzamiento: ["otro", 0.05],
+};
+
+export const EJERCICIOS: Ej[] = ([
   // Sentadilla
   { id: "sentadilla-barra", nombre: "Sentadilla con barra", patron: "sentadilla", lugar: ["gym"], nivel: 2, conPeso: true, evita: ["rodilla", "espalda"], como: "Barra sobre la parte alta de la espalda, pies al ancho de hombros. Cadera abajo y atrás, rodillas en la dirección de los pies, tronco firme. Subí empujando el suelo." },
   { id: "goblet", nombre: "Sentadilla goblet", patron: "sentadilla", lugar: ["gym", "mancuernas"], nivel: 1, conPeso: true, evita: ["rodilla"], como: "Mancuerna o pesa rusa pegada al pecho. Bajá entre las piernas con el pecho alto y los talones apoyados. Subí sin que las rodillas se vayan hacia adentro." },
@@ -80,4 +99,7 @@ export const EJERCICIOS: Ej[] = [
   { id: "farmer", nombre: "Farmer walk", patron: "acondicionamiento", lugar: ["gym", "mancuernas"], nivel: 1, conPeso: true, evita: [], tiempo: true, como: "Una pesa en cada mano. Pasos cortos, postura alta, hombros relajados." },
   { id: "bici-intervalos", nombre: "Bici en intervalos", patron: "acondicionamiento", lugar: ["gym"], nivel: 1, conPeso: false, evita: [], tiempo: true, video: "intervalos bicicleta fija", como: "30 segundos fuerte y 60 suave. Repetí las series que marca la rutina." },
   { id: "escaladores", nombre: "Escaladores", patron: "acondicionamiento", lugar: ["peso", "mancuernas"], nivel: 1, conPeso: false, evita: ["muneca"], tiempo: true, como: "En plancha alta, llevá rodillas al pecho alternando, a ritmo constante y con la cadera baja." },
-];
+] as Ej[]).map((e): Ej => {
+  const x = INICIO[e.id];
+  return x ? { ...e, carga: x[0], ratio: x[1], porMano: !!x[2], superior: !!x[3] } : e;
+});
