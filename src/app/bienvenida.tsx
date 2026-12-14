@@ -27,6 +27,12 @@ export default function Bienvenida() {
   const [paso, setPaso] = useState(0);
   const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
   const conDeporte = !!p.deporte && p.deporte !== "ninguno";
+  const [objs, setObjs] = useState<Objetivo[]>(["musculo"]);
+  const togObj = (o: Objetivo) => {
+    const n = objs.includes(o) ? objs.filter((x) => x !== o) : objs.length >= 3 ? objs : [...objs, o];
+    setObjs(n);
+    if (n.length) set({ objetivo: n[0], extras: n.slice(1) });
+  };
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
   const fin = () => { app.crearPlan(p); router.replace("/"); };
   const pasos = 8;
@@ -68,7 +74,8 @@ export default function Bienvenida() {
             <Text style={s.p}>Orientamos la rutina a lo que necesita tu deporte.</Text>
             <View style={s.grid}>
               {DEPORTES.map((d) => (
-                <Pressable key={d.id} onPress={() => { toque(); set({ deporte: d.id, objetivo: d.id === "ninguno" ? (["rendimiento", "prevencion"].includes(p.objetivo) ? "musculo" : p.objetivo) : "rendimiento" }); }}
+                <Pressable key={d.id} onPress={() => { toque(); const n: Objetivo[] = d.id === "ninguno" ? (objs.filter((x) => x !== "rendimiento" && x !== "prevencion").length ? objs.filter((x) => x !== "rendimiento" && x !== "prevencion") : ["musculo"]) : ["rendimiento"];
+                  setObjs(n); set({ deporte: d.id, objetivo: n[0], extras: n.slice(1) }); }}
                   style={[s.dep, p.deporte === d.id && s.opOn]} accessibilityRole="button" accessibilityState={{ selected: p.deporte === d.id }}>
                   <Text style={{ fontSize: 26 }}>{d.e}</Text><Text style={s.depT}>{d.t}</Text>
                 </Pressable>
@@ -90,9 +97,13 @@ export default function Bienvenida() {
 
         {paso === 4 ? (
           <View>
-            <Text style={s.h2}>¿Cuál es tu objetivo principal?</Text>
-            {OBJETIVOS.filter((o) => conDeporte || !o.deporte).map((o) => <Op key={o.id} on={p.objetivo === o.id} onPress={() => set({ objetivo: o.id as Objetivo })} t={o.t} d={o.d} e={o.e} />)}
-            <Boton onPress={() => setPaso(5)}>Seguir</Boton>
+            <Text style={s.h2}>¿Qué querés lograr?</Text>
+            <Text style={s.p}>Elegí hasta 3. El primero que elijas es el principal.</Text>
+            {OBJETIVOS.filter((o) => conDeporte || !o.deporte).map((o) => {
+              const idx = objs.indexOf(o.id);
+              return <Op key={o.id} on={idx >= 0} onPress={() => togObj(o.id)} t={o.t} d={idx === 0 ? "⭐ Principal · " + o.d : o.d} e={o.e} />;
+            })}
+            <Boton disabled={!objs.length} onPress={() => setPaso(5)}>Seguir</Boton>
           </View>
         ) : null}
 
@@ -137,7 +148,7 @@ export default function Bienvenida() {
           <View>
             <Text style={s.h2}>Listo{p.nombre ? ", " + p.nombre : ""} 💪</Text>
             <Text style={s.p}>
-              {conDeporte ? nombreDeporte(p.deporte) + " (" + NIVELES_DEPORTE.find((n) => n.id === p.nivelDeporte)?.t.toLowerCase() + ", " + TEMPORADAS.find((n) => n.id === p.temporada)?.t.toLowerCase() + ") · " : ""}{OBJETIVOS.find((o) => o.id === p.objetivo)?.t} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
+              {conDeporte ? nombreDeporte(p.deporte) + " (" + NIVELES_DEPORTE.find((n) => n.id === p.nivelDeporte)?.t.toLowerCase() + ", " + TEMPORADAS.find((n) => n.id === p.temporada)?.t.toLowerCase() + ") · " : ""}{objs.map((o) => OBJETIVOS.find((x) => x.id === o)?.t).join(" + ")} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
               {p.cuidar.length ? " · cuidando " + p.cuidar.map((z) => ZONAS.find((x) => x.id === z)?.t.toLowerCase()).join(", ") : ""}
             </Text>
             <Text style={s.aviso}>Esta rutina es orientativa y no reemplaza a un profesor ni a un médico. Si tenés una lesión o una condición de salud, consultá antes de empezar.</Text>

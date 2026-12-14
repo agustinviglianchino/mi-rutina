@@ -9,7 +9,9 @@ export type Temporada = "pretemporada" | "competencia" | "descanso";
 export type Perfil = {
   nombre: string; objetivo: Objetivo; dias: 2 | 3 | 4 | 5; nivel: 1 | 2 | 3; lugar: Lugar; cuidar: Zona[];
   deporte?: Deporte; nivelDeporte?: NivelDeporte; temporada?: Temporada;
+  extras?: Objetivo[]; // objetivos adicionales al principal
 };
+const tiene = (p: Perfil, o: Objetivo) => p.objetivo === o || !!p.extras?.includes(o);
 
 export const DEPORTES: { id: Deporte; t: string; e: string }[] = [
   { id: "ninguno", t: "Ninguno", e: "🏋️" }, { id: "futbol", t: "Fútbol", e: "⚽" }, { id: "padel", t: "Pádel", e: "🎾" },
@@ -70,8 +72,8 @@ function esquema(p: Perfil): { nombre: string; patrones: Patron[] }[] {
   if (dep) {
     const x = PERFIL_DEPORTE[dep];
     const nom = nombreDeporte(dep);
-    const prev = p.objetivo === "prevencion" ? x.prevencion.concat(x.prevencion) : x.prevencion;
-    const sinPotencia = (l: Patron[]) => (p.objetivo === "lesion" || p.nivel === 1 ? l.filter((q) => q !== "potencia") : l);
+    const prev = tiene(p, "prevencion") ? x.prevencion.concat(x.prevencion) : x.prevencion;
+    const sinPotencia = (l: Patron[]) => (tiene(p, "lesion") || (p.nivel === 1 && !tiene(p, "rendimiento")) ? l.filter((q) => q !== "potencia") : l);
     const P1 = { nombre: "Piernas y potencia", patrones: sinPotencia([...x.piernas, prev[0]]) };
     const P2 = { nombre: "Torso y core", patrones: [...x.torso, prev[1] || prev[0]] };
     const P3 = { nombre: "Específico " + nom, patrones: sinPotencia([...x.especifico, prev[0]]) };
@@ -91,7 +93,6 @@ function esquema(p: Perfil): { nombre: string; patrones: Patron[] }[] {
     return [[P1, P2], [P1, P2, P3], [P1, P2, P3, { ...P1, nombre: "Piernas y potencia B" }], [P1, P2, P3, { ...P1, nombre: "Piernas y potencia B" }, { ...P2, nombre: "Torso y giros B" }]][p.dias - 2];
   }
   const base = [[A, B], [A, B, Cc], [SUP, INF, { ...SUP, nombre: "Tren superior B" }, { ...INF, nombre: "Tren inferior B" }], [SUP, INF, A, { ...SUP, nombre: "Tren superior B" }, { ...INF, nombre: "Tren inferior B" }]][p.dias - 2];
-  if (p.objetivo === "grasa") return base.map((d) => ({ ...d, patrones: [...d.patrones, "acondicionamiento" as Patron] }));
   return base;
 }
 
@@ -147,9 +148,16 @@ const CONSEJOS: Record<Objetivo, string[]> = {
   lesion: ["Todo sin dolor. Si algo molesta, achicá el rango o salteá el ejercicio.", "Si la semana pasada no hubo molestias, sumá 1–2 reps.", "Probá subir el peso mínimo en un ejercicio que no moleste.", "Consolidá y anotá cómo responde la zona. Consultá antes de pasar a más carga."],
 };
 
-export function generarPlan(p: Perfil): Plan {
+export function generarPlan(p0: Perfil): Plan {
+  // Si uno de los objetivos es volver de una lesión, manda ese (lo más seguro).
+  const p: Perfil = tiene(p0, "lesion") ? { ...p0, objetivo: "lesion", extras: [p0.objetivo, ...(p0.extras || [])].filter((o) => o !== "lesion") } : p0;
   const usados = new Set<string>();
-  const dias: Dia[] = esquema(p).map((d, i) => {
+  const dias: Dia[] = esquema(p).map((d0, i) => {
+    const d = { ...d0, patrones: [...d0.patrones] };
+    if (tiene(p, "grasa") && !d.patrones.includes("acondicionamiento")) d.patrones.push("acondicionamiento");
+    if (tiene(p, "musculo") && p.objetivo !== "musculo" && /Torso|superior|Fuerza total|completo/.test(d.nombre)) d.patrones.push("biceps", "triceps");
+    if (tiene(p, "prevencion") && !(p.deporte && p.deporte !== "ninguno") && !d.patrones.some((q) => q.startsWith("prevencion")))
+      d.patrones.push(i % 2 ? "prevencion_hombro" : "prevencion_isquios");
     const ej: Ejercicio[] = [];
     d.patrones.forEach((pat) => {
       const e = elegir(p, pat, usados, i);
@@ -165,7 +173,7 @@ export function generarPlan(p: Perfil): Plan {
   const zonas: Record<Zona, string> = { rodilla: "rodilla", hombro: "hombro", espalda: "espalda", muneca: "muñeca" };
   return {
     version: 1,
-    nombre: (p.deporte && p.deporte !== "ninguno" ? nombreDeporte(p.deporte) + " · " : "") + (OBJETIVOS.find((o) => o.id === p.objetivo)?.t || "Mi rutina") + (p.nombre ? " · " + p.nombre : ""),
+    nombre: (p.deporte && p.deporte !== "ninguno" ? nombreDeporte(p.deporte) + " · " : "") + (OBJETIVOS.find((o) => o.id === p.objetivo)?.t || "Mi rutina") + (p.extras?.length ? " +" + p.extras.length : "") + (p.nombre ? " · " + p.nombre : ""),
     semanas: 4, actualizado: hoyISO(),
     regla: p.objetivo === "lesion"
       ? "Nada tiene que doler. Terminá cada serie con 4 repeticiones de reserva. Si aparece dolor, pará ese ejercicio."
@@ -182,6 +190,10 @@ export function generarPlan(p: Perfil): Plan {
         "No hagas piernas pesadas el día antes de un partido o competencia. Si podés, entrená el gimnasio después de jugar o en días sin cancha.",
         p.temporada === "competencia" ? "Estás en competencia: menos series, misma calidad. El objetivo es llegar fresco." : "Fuera de competencia es el momento de subir cargas.",
         ...(p.nivelDeporte === "alto" ? ["En alto rendimiento, coordiná este plan con tu preparador físico."] : []),
+      ] }] : []),
+      ...(p.extras?.length ? [{ titulo: "Tus objetivos", items: [
+        "Principal: " + (OBJETIVOS.find((o) => o.id === p.objetivo)?.t || "") + ". Define series, repeticiones y descansos.",
+        "También: " + p.extras.map((o) => OBJETIVOS.find((x) => x.id === o)?.t.toLowerCase()).join(", ") + ". Sumamos ejercicios para eso.",
       ] }] : []),
       ...(p.cuidar.length ? [{ titulo: "Zonas que cuidás", items: [`Elegimos ejercicios que no cargan tu ${p.cuidar.map((z) => zonas[z]).join(", ")}.`, "Si algo molesta igual, cambialo desde Editar rutina por otra opción."] }] : []),
       { titulo: "Importante", items: ["Esta rutina es orientativa y no reemplaza a un profesor ni a un médico.", "Ante dolor, lesión o una condición de salud, consultá a un profesional antes de entrenar."] },
