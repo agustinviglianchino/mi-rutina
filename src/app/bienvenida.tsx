@@ -155,7 +155,7 @@ export default function Bienvenida() {
               </View>
             </View>
             <Text style={s.lbl}>¿Ya entrenás? (opcional)</Text>
-            <Text style={s.opD}>Si sabés con cuánto peso hacés unas 10 repeticiones, ponelo: el cálculo sale mucho más preciso.</Text>
+            <Text style={s.opD}>Si sabés con cuánto peso hacés unas 10 repeticiones, ponelo: el cálculo sale mucho más preciso. ¿No sabés? Dejalo vacío y después hacé el Test de pesos desde la pestaña Plan.</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {([["sentadilla", "Sentadilla con barra"], ["banca", "Press de banca"], ["jalon", "Jalón al pecho"]] as const).map(([k, t]) => (
                 <View key={k} style={{ flex: 1 }}>

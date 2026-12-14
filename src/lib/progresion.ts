@@ -73,3 +73,32 @@ export function calibrar(kg: number, f: number, carga?: string): number {
   if (n === kg) return Math.max(0, kg + (f > 1 ? 1 : -1) * (carga === "maquina" ? 5 : carga === "rusa" ? 4 : carga === "mancuerna" ? (kg < 10 ? 1 : 2) : 2.5));
   return n;
 }
+
+/** Test de pesos: 3 ejercicios con mancuerna que sirven de referencia para todo el plan. */
+export type PruebaTest = { id: "goblet" | "press-mancuernas" | "remo-mancuerna"; ref: "sentadilla" | "banca" | "jalon"; nombre: string; detalle: string; base: number; ratio: number; factor: number };
+export const PRUEBAS: PruebaTest[] = [
+  { id: "goblet", ref: "sentadilla", nombre: "Sentadilla goblet", detalle: "una mancuerna pegada al pecho", base: 8, ratio: 0.25, factor: 0.8 },
+  { id: "press-mancuernas", ref: "banca", nombre: "Press de pecho con mancuernas", detalle: "acostado en banco, kg de cada mancuerna", base: 6, ratio: 0.22, factor: 0.6 },
+  { id: "remo-mancuerna", ref: "jalon", nombre: "Remo con mancuerna", detalle: "a una mano, apoyado en un banco", base: 8, ratio: 0.25, factor: 0.6 },
+];
+/** Peso con el que arranca la prueba: algo por debajo de lo estimado, para entrar en calor. */
+export function kgPrueba(t: PruebaTest, p: Perfil | null): number {
+  let kg = t.base;
+  if (p?.pesoCorporal) {
+    kg = t.ratio * p.pesoCorporal * (p.nivel === 1 ? 0.6 : p.nivel === 2 ? 1 : 1.25) * 0.8;
+    if (p.sexo === "mujer") kg *= t.ref === "sentadilla" ? 0.7 : 0.55;
+    if (p.edad && p.edad >= 60) kg *= 0.75; else if (p.edad && p.edad >= 50) kg *= 0.85;
+  }
+  return redondear(kg, "mancuerna");
+}
+/** Próximo intento según cuántas repeticiones le sobraron (null = ya encontramos el peso). */
+export function siguienteIntento(kg: number, resp: "no" | "0" | "2" | "4" | "6"): number | null {
+  const f = resp === "no" ? 0.85 : resp === "4" ? 1.12 : resp === "6" ? 1.25 : null;
+  if (f === null) return null;
+  return calibrar(kg, f, "mancuerna");
+}
+/** Convierte el peso encontrado en la prueba a la referencia que usa el cálculo de cada ejercicio. */
+export function refDesdePrueba(t: PruebaTest, kg: number, resp: string): number {
+  const k = resp === "0" ? kg * 0.95 : kg;
+  return Math.round((k * t.factor) / (t.ratio * 0.9));
+}

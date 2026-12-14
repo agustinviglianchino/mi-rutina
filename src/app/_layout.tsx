@@ -19,6 +19,7 @@ export default function Raiz() {
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
             <Stack.Screen name="editar" options={{ presentation: "modal" }} />
+            <Stack.Screen name="test" options={{ presentation: "modal" }} />
           </Stack>
         </TimerProvider>
       </AppProvider>

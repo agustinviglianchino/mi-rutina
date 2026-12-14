@@ -69,6 +69,13 @@ export default function PlanPantalla() {
         ))}
 
         <Seccion>Tu rutina</Seccion>
+        {app.datos.fuente === "propia" && app.datos.perfil?.lugar !== "peso" ? (
+          <Tarjeta>
+            <Text style={s.semT}>🏋️ Test de pesos</Text>
+            <Text style={s.p}>¿No sabés con cuánto peso empezar? Hacé el test en el gym (unos 15 minutos) y la app calcula el peso de cada ejercicio.</Text>
+            <Boton onPress={() => router.push("/test")}>Hacer el test</Boton>
+          </Tarjeta>
+        ) : null}
         <Boton onPress={() => router.push("/editar")}>Editar rutina</Boton>
         <Boton tipo="borde" onPress={() => { app.rearmar(); router.replace("/bienvenida"); }}>Armar una rutina nueva</Boton>
 

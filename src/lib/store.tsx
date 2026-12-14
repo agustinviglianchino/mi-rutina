@@ -3,6 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { hoyISO } from "./fechas";
 import { planGuardado, planRemoto } from "./plan";
 import { generarPlan, type Perfil } from "./generar";
+import { EJERCICIOS } from "../data/ejercicios";
+import { kgInicial } from "./progresion";
 import type { Datos, Plan, Sesion } from "./tipos";
 
 const K = "remate.datos.v1";
@@ -21,6 +23,7 @@ type Ctx = {
   crearPlan: (p: Perfil) => void;
   guardarPlan: (p: Plan) => void;
   rearmar: () => void;
+  aplicarTest: (refs: NonNullable<Perfil["refs"]>) => void;
   exportar: () => string;
   importar: (txt: string) => boolean;
 };
@@ -128,6 +131,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const usarPlanAgustin = useCallback(() => setDatos((d) => ({ ...d, fuente: "agustin", sesion: null })), []);
   const crearPlan = useCallback((p: Perfil) => setDatos((d) => ({ ...d, fuente: "propia", perfil: p, planPropio: generarPlan(p), sesion: null, inicio: null })), []);
   const guardarPlan = useCallback((p: Plan) => setDatos((d) => ({ ...d, fuente: "propia", planPropio: { ...p, actualizado: hoyISO() } })), []);
+  const aplicarTest = useCallback((refs: NonNullable<Perfil["refs"]>) => setDatos((d) => {
+    if (!d.perfil || !d.planPropio) return d;
+    const perfil = { ...d.perfil, refs: { ...(d.perfil.refs || {}), ...refs } };
+    const dias = d.planPropio.dias.map((dia) => ({ ...dia, ejercicios: dia.ejercicios.map((ej) => {
+      const lib = EJERCICIOS.find((x) => x.id === ej.id);
+      const kg = lib ? kgInicial(lib, perfil, ej.reps) : null;
+      return kg ? { ...ej, inicioKg: kg } : ej;
+    }) }));
+    return { ...d, perfil, planPropio: { ...d.planPropio, dias } };
+  }), []);
   const rearmar = useCallback(() => setDatos((d) => ({ ...d, fuente: null, sesion: null })), []);
   const exportar = useCallback(() => JSON.stringify({ app: "remate", version: 1, fecha: hoyISO(), datos }), [datos]);
   const importar = useCallback((txt: string) => {
@@ -140,7 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const v = useMemo(() => ({ listo, plan, datos, planNuevo, cerrarAviso: () => setPlanNuevo(false),
-    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, exportar, importar }),
-    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, exportar, importar]);
+    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, exportar, importar }),
+    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, exportar, importar]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }
