@@ -2,7 +2,8 @@
 // lugar: dónde se puede hacer. evita: zonas a cuidar con las que NO conviene (la rutina lo saltea).
 export type Patron =
   | "sentadilla" | "bisagra" | "unilateral" | "empuje_h" | "empuje_v" | "tiron_h" | "tiron_v"
-  | "biceps" | "triceps" | "core" | "rotacion" | "gemelo" | "potencia" | "lateral" | "acondicionamiento";
+  | "biceps" | "triceps" | "core" | "rotacion" | "gemelo" | "potencia" | "lateral" | "acondicionamiento"
+  | "prevencion_hombro" | "prevencion_isquios" | "prevencion_aductor";
 export type Lugar = "gym" | "mancuernas" | "peso";
 export type Zona = "rodilla" | "hombro" | "espalda" | "muneca";
 export type Ej = {
@@ -44,6 +45,15 @@ export const EJERCICIOS: Ej[] = [
   { id: "jalon", nombre: "Jalón al pecho", patron: "tiron_v", lugar: ["gym"], nivel: 1, conPeso: true, evita: [], como: "Barra algo más abierta que los hombros. Bajala a la parte alta del pecho llevando los codos abajo. Nunca detrás de la nuca." },
   { id: "dominadas", nombre: "Dominadas", patron: "tiron_v", lugar: ["gym", "peso"], nivel: 3, conPeso: false, evita: ["hombro"], como: "Colgado de la barra, subí hasta pasar el mentón llevando los codos abajo. Bajá completo y controlado. Más fácil: con banda elástica." },
   { id: "pullover-mancuerna", nombre: "Pullover con mancuerna", patron: "tiron_v", lugar: ["mancuernas"], nivel: 1, conPeso: true, evita: ["hombro"], como: "Acostado en banco, mancuerna con las dos manos sobre el pecho. Llevala atrás de la cabeza hasta donde estés cómodo y volvé." },
+  // Prevención (hombro, isquios, aductores)
+  { id: "face-pull", nombre: "Face pull", patron: "tiron_h", lugar: ["gym"], nivel: 1, conPeso: true, evita: [], como: "Cuerda a la altura de la cara. Tirá hacia la frente separando las manos, hombros lejos de las orejas. Carga liviana y técnica limpia." },
+  { id: "rot-externa", nombre: "Rotación externa con banda", patron: "prevencion_hombro", lugar: ["gym", "mancuernas", "peso"], nivel: 1, conPeso: false, evita: [], como: "Codo pegado al cuerpo a 90°. Llevá la mano hacia afuera contra la banda y volvé lento. Cuida el manguito rotador." },
+  { id: "nordico", nombre: "Curl nórdico (asistido)", patron: "prevencion_isquios", lugar: ["gym", "mancuernas", "peso"], nivel: 2, conPeso: false, evita: [], video: "curl nórdico asistido", como: "De rodillas con los talones sujetos. Dejate caer hacia adelante lo más lento que puedas con el cuerpo recto y frená con las manos. Asistí con una banda al principio." },
+  { id: "copenhague", nombre: "Plancha Copenhague", patron: "prevencion_aductor", lugar: ["gym", "mancuernas", "peso"], nivel: 2, conPeso: false, evita: [], tiempo: true, como: "Plancha lateral con la pierna de arriba apoyada en un banco (rodilla en la versión fácil). Elevá la cadera sosteniendo con el aductor." },
+  { id: "aductor-banda", nombre: "Aducción con banda", patron: "prevencion_aductor", lugar: ["gym", "mancuernas", "peso"], nivel: 1, conPeso: false, evita: [], como: "Banda en el tobillo atada a un costado. Llevá la pierna hacia adentro cruzando la otra, controlado." },
+  { id: "skater", nombre: "Saltos laterales (skater)", patron: "lateral", lugar: ["gym", "mancuernas", "peso"], nivel: 2, conPeso: false, evita: ["rodilla"], como: "Saltá de costado de una pierna a la otra y frená la caída estable, rodilla alineada con el pie." },
+  { id: "soga", nombre: "Saltar la soga", patron: "acondicionamiento", lugar: ["gym", "mancuernas", "peso"], nivel: 1, conPeso: false, evita: [], tiempo: true, como: "Saltitos cortos en la punta de los pies, codos cerca del cuerpo. Si no tenés soga, hacelo igual simulándola." },
+  { id: "pogo", nombre: "Saltos de tobillo (pogo)", patron: "potencia", lugar: ["gym", "mancuernas", "peso"], nivel: 1, conPeso: false, evita: ["rodilla"], como: "Saltitos rápidos en el lugar rebotando con los tobillos, rodillas casi rectas. Corto contacto con el piso." },
   // Brazos
   { id: "curl", nombre: "Curl de bíceps", patron: "biceps", lugar: ["gym", "mancuernas"], nivel: 1, conPeso: true, evita: [], como: "Codos pegados al cuerpo. Subí las mancuernas hacia los hombros y bajá lento, sin balancear el tronco." },
   { id: "triceps-polea", nombre: "Tríceps en polea", patron: "triceps", lugar: ["gym"], nivel: 1, conPeso: true, evita: [], como: "Codos pegados al cuerpo. Extendé hacia abajo y volvé sin mover los codos." },

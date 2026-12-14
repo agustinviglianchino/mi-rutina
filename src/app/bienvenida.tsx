@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, toque } from "../components/ui";
 import type { Lugar, Zona } from "../data/ejercicios";
-import { OBJETIVOS, type Objetivo, type Perfil } from "../lib/generar";
+import { DEPORTES, NIVELES_DEPORTE, OBJETIVOS, TEMPORADAS, nombreDeporte, type Objetivo, type Perfil } from "../lib/generar";
 import { useApp } from "../lib/store";
 import { C, F } from "../lib/tema";
 
@@ -25,17 +25,19 @@ export default function Bienvenida() {
   const app = useApp();
   const ins = useSafeAreaInsets();
   const [paso, setPaso] = useState(0);
-  const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [] });
+  const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
+  const conDeporte = !!p.deporte && p.deporte !== "ninguno";
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
   const fin = () => { app.crearPlan(p); router.replace("/"); };
-  const pasos = 6;
+  const pasos = 8;
+  const atras = () => setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: ins.top + 24, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
       <View style={{ maxWidth: 560, width: "100%", alignSelf: "center" }}>
         {paso > 0 ? (
           <View style={s.top}>
-            <Pressable onPress={() => setPaso(paso - 1)} accessibilityRole="button" style={s.atras}><Text style={s.atrasT}>‹ Atrás</Text></Pressable>
+            <Pressable onPress={atras} accessibilityRole="button" style={s.atras}><Text style={s.atrasT}>‹ Atrás</Text></Pressable>
             <View style={s.dots}>{Array.from({ length: pasos }, (_, i) => <View key={i} style={[s.dot, i < paso && { backgroundColor: C.acc }]} />)}</View>
           </View>
         ) : null}
@@ -44,7 +46,7 @@ export default function Bienvenida() {
           <View>
             <View style={s.logo}><Text style={s.logoT}>R</Text></View>
             <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
-            <Text style={s.p}>Contestá 5 preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
+            <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
             <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
             <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
             <Text style={s.aviso}>Las rutinas son orientativas y no reemplazan a un profesor ni a un médico. Ante dolor o lesión, consultá.</Text>
@@ -62,13 +64,39 @@ export default function Bienvenida() {
 
         {paso === 2 ? (
           <View>
-            <Text style={s.h2}>¿Cuál es tu objetivo?</Text>
-            {OBJETIVOS.map((o) => <Op key={o.id} on={p.objetivo === o.id} onPress={() => set({ objetivo: o.id as Objetivo })} t={o.t} d={o.d} e={o.e} />)}
-            <Boton onPress={() => setPaso(3)}>Seguir</Boton>
+            <Text style={s.h2}>¿Entrenás para algún deporte?</Text>
+            <Text style={s.p}>Orientamos la rutina a lo que necesita tu deporte.</Text>
+            <View style={s.grid}>
+              {DEPORTES.map((d) => (
+                <Pressable key={d.id} onPress={() => { toque(); set({ deporte: d.id, objetivo: d.id === "ninguno" ? (["rendimiento", "prevencion"].includes(p.objetivo) ? "musculo" : p.objetivo) : "rendimiento" }); }}
+                  style={[s.dep, p.deporte === d.id && s.opOn]} accessibilityRole="button" accessibilityState={{ selected: p.deporte === d.id }}>
+                  <Text style={{ fontSize: 26 }}>{d.e}</Text><Text style={s.depT}>{d.t}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Boton onPress={() => setPaso(conDeporte ? 3 : 4)}>Seguir</Boton>
           </View>
         ) : null}
 
         {paso === 3 ? (
+          <View>
+            <Text style={s.h2}>Tu nivel en {nombreDeporte(p.deporte).toLowerCase()}</Text>
+            {NIVELES_DEPORTE.map((n) => <Op key={n.id} on={p.nivelDeporte === n.id} onPress={() => set({ nivelDeporte: n.id })} t={n.t} d={n.d} />)}
+            <Text style={[s.h2, { fontSize: 28, marginTop: 24 }]}>¿En qué momento estás?</Text>
+            {TEMPORADAS.map((n) => <Op key={n.id} on={p.temporada === n.id} onPress={() => set({ temporada: n.id })} t={n.t} d={n.d} />)}
+            <Boton onPress={() => setPaso(4)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 4 ? (
+          <View>
+            <Text style={s.h2}>¿Cuál es tu objetivo principal?</Text>
+            {OBJETIVOS.filter((o) => conDeporte || !o.deporte).map((o) => <Op key={o.id} on={p.objetivo === o.id} onPress={() => set({ objetivo: o.id as Objetivo })} t={o.t} d={o.d} e={o.e} />)}
+            <Boton onPress={() => setPaso(5)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 5 ? (
           <View>
             <Text style={s.h2}>¿Cuántos días por semana?</Text>
             <View style={s.nums}>
@@ -78,22 +106,22 @@ export default function Bienvenida() {
                 </Pressable>
               ))}
             </View>
-            <Text style={s.p}>{p.dias <= 3 ? "Ideal para empezar o combinar con otro deporte." : "Más volumen: necesitás dormir y comer bien para recuperar."}</Text>
-            <Boton onPress={() => setPaso(4)}>Seguir</Boton>
+            <Text style={s.p}>{conDeporte ? "Días de gimnasio, sin contar tus entrenamientos o partidos. " + (p.dias >= 4 ? "Ojo: con mucho deporte, 4–5 días de gimnasio es bastante." : "2 o 3 días suele ser lo ideal junto con un deporte.") : p.dias <= 3 ? "Ideal para empezar." : "Más volumen: necesitás dormir y comer bien para recuperar."}</Text>
+            <Boton onPress={() => setPaso(6)}>Seguir</Boton>
           </View>
         ) : null}
 
-        {paso === 4 ? (
+        {paso === 6 ? (
           <View>
             <Text style={s.h2}>Tu nivel y dónde entrenás</Text>
             {NIVELES.map((n) => <Op key={n.id} on={p.nivel === n.id} onPress={() => set({ nivel: n.id })} t={n.t} d={n.d} />)}
             <View style={{ height: 16 }} />
             {LUGARES.map((l) => <Op key={l.id} on={p.lugar === l.id} onPress={() => set({ lugar: l.id })} t={l.t} e={l.e} />)}
-            <Boton onPress={() => setPaso(5)}>Seguir</Boton>
+            <Boton onPress={() => setPaso(7)}>Seguir</Boton>
           </View>
         ) : null}
 
-        {paso === 5 ? (
+        {paso === 7 ? (
           <View>
             <Text style={s.h2}>¿Alguna zona para cuidar?</Text>
             <Text style={s.p}>Evitamos los ejercicios que más la cargan. Podés elegir varias o ninguna.</Text>
@@ -101,15 +129,15 @@ export default function Bienvenida() {
               <Op key={z.id} on={p.cuidar.includes(z.id)} t={z.t}
                 onPress={() => set({ cuidar: p.cuidar.includes(z.id) ? p.cuidar.filter((x) => x !== z.id) : [...p.cuidar, z.id] })} />
             ))}
-            <Boton onPress={() => setPaso(6)}>Seguir</Boton>
+            <Boton onPress={() => setPaso(8)}>Seguir</Boton>
           </View>
         ) : null}
 
-        {paso === 6 ? (
+        {paso === 8 ? (
           <View>
             <Text style={s.h2}>Listo{p.nombre ? ", " + p.nombre : ""} 💪</Text>
             <Text style={s.p}>
-              {OBJETIVOS.find((o) => o.id === p.objetivo)?.t} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
+              {conDeporte ? nombreDeporte(p.deporte) + " (" + NIVELES_DEPORTE.find((n) => n.id === p.nivelDeporte)?.t.toLowerCase() + ", " + TEMPORADAS.find((n) => n.id === p.temporada)?.t.toLowerCase() + ") · " : ""}{OBJETIVOS.find((o) => o.id === p.objetivo)?.t} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
               {p.cuidar.length ? " · cuidando " + p.cuidar.map((z) => ZONAS.find((x) => x.id === z)?.t.toLowerCase()).join(", ") : ""}
             </Text>
             <Text style={s.aviso}>Esta rutina es orientativa y no reemplaza a un profesor ni a un médico. Si tenés una lesión o una condición de salud, consultá antes de empezar.</Text>
@@ -141,5 +169,8 @@ const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.line },
   nums: { flexDirection: "row", gap: 10, marginTop: 12 },
   num: { flex: 1, alignItems: "center", backgroundColor: C.card, borderWidth: 2, borderColor: C.line, borderRadius: 16, paddingVertical: 16 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14 },
+  dep: { width: "31%", flexGrow: 1, alignItems: "center", gap: 4, backgroundColor: C.card, borderWidth: 2, borderColor: C.line, borderRadius: 16, paddingVertical: 14 },
+  depT: { color: C.ink, fontFamily: F.fuerte, fontSize: 13, textAlign: "center" },
   numT: { color: C.ink, fontFamily: F.titulo, fontSize: 40 },
 });

@@ -14,6 +14,7 @@ const GRUPOS: Record<Patron, string> = {
   sentadilla: "Sentadilla", bisagra: "Cadera y femorales", unilateral: "Una pierna", empuje_h: "Pecho", empuje_v: "Hombros",
   tiron_h: "Espalda (remo)", tiron_v: "Espalda (jalón)", biceps: "Bíceps", triceps: "Tríceps", core: "Core", rotacion: "Giros",
   gemelo: "Gemelos", potencia: "Potencia", lateral: "Desplazamientos", acondicionamiento: "Ritmo y resistencia",
+  prevencion_hombro: "Prevención de hombro", prevencion_isquios: "Prevención de isquios", prevencion_aductor: "Prevención de aductores",
 };
 const PRINC: Patron[] = ["sentadilla", "bisagra", "empuje_h", "tiron_h", "tiron_v", "empuje_v", "unilateral"];
 
