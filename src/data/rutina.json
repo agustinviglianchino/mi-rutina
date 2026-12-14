@@ -1,0 +1,483 @@
+{
+  "version": 1,
+  "nombre": "Readaptación pádel",
+  "semanas": 4,
+  "actualizado": "2026-12-14",
+  "regla": "Terminá cada serie sintiendo que podrías hacer 3 o 4 más. Si la técnica se altera, bajá el peso. No entrenes al fallo.",
+  "consejosSemana": [
+    "Hacé el mínimo de series. Pesos livianos, con 3–4 repeticiones en reserva.",
+    "Si no hubo dolor ni fatiga excesiva, mantené o subí apenas (2–5%) el peso en uno o dos ejercicios. No todo junto.",
+    "Podés sumar una serie a un ejercicio principal si recuperás bien y la técnica sigue limpia.",
+    "Consolidá. Nada de máximos. Evaluá energía, pádel, molestias y recuperación antes de progresar."
+  ],
+  "dias": [
+    {
+      "id": "lun",
+      "nombre": "Piernas y potencia",
+      "diasSemana": [
+        1
+      ],
+      "movilidadMin": "8–12 min",
+      "movilidad": [
+        {
+          "nombre": "Caminata suave o bici",
+          "detalle": "Ritmo cómodo para subir la temperatura.",
+          "dosis": "2 min"
+        },
+        {
+          "nombre": "Rodilla a la pared (tobillo)",
+          "detalle": "Rodilla hacia adelante sin despegar el talón. Alterná lados.",
+          "dosis": "10 por lado"
+        },
+        {
+          "nombre": "Balanceo de cadera",
+          "detalle": "Pierna adelante y atrás con control, sin arquear la espalda.",
+          "dosis": "8 por lado"
+        },
+        {
+          "nombre": "90/90 de cadera",
+          "detalle": "Sentado, pasá las piernas de un lado al otro sin forzar.",
+          "dosis": "8 cambios"
+        },
+        {
+          "nombre": "Puente de glúteos",
+          "detalle": "Elevá la pelvis apretando glúteos y bajá despacio.",
+          "dosis": "12 reps"
+        },
+        {
+          "nombre": "Sentadilla sin peso",
+          "detalle": "Talones apoyados, rodillas alineadas, cero dolor.",
+          "dosis": "10 reps"
+        }
+      ],
+      "ejercicios": [
+        {
+          "id": "sentadilla",
+          "nombre": "Sentadilla con barra",
+          "series": 3,
+          "reps": "8",
+          "sugerido": "25–30 kg total",
+          "descanso": 105,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Sentadilla con barra",
+          "como": "Barra firme sobre la parte alta de la espalda, pies al ancho de hombros. Cadera abajo y atrás, tronco firme, rodillas en la dirección de los pies. Subí empujando el suelo. Empezá liviano y con rango cómodo."
+        },
+        {
+          "id": "rumano",
+          "nombre": "Peso muerto rumano",
+          "series": 3,
+          "reps": "10",
+          "sugerido": "20–25 kg total",
+          "descanso": 105,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "peso muerto rumano con barra",
+          "como": "Barra delante de los muslos, rodillas apenas flexionadas. Cadera atrás, la barra baja pegada a las piernas. Frená al sentir tensión atrás del muslo y volvé apretando glúteos. Espalda neutra; no busques tocar el suelo."
+        },
+        {
+          "id": "zancada",
+          "nombre": "Zancada hacia atrás",
+          "series": 2,
+          "reps": "8 por pierna",
+          "sugerido": "Sin peso",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Zancada hacia atrás",
+          "como": "Pie hacia atrás, bajá poco, peso en la pierna de adelante. Rodilla alineada con el pie. Volvé empujando el suelo. Usá apoyo si hace falta y acortá el recorrido si molesta la rodilla o el aductor."
+        },
+        {
+          "id": "hip-thrust",
+          "nombre": "Hip thrust",
+          "series": 2,
+          "reps": "12",
+          "sugerido": "15–20 kg (o sin peso)",
+          "descanso": 60,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Hip thrust",
+          "como": "Espalda alta en un banco, pies firmes, barra acolchada sobre la cadera. Elevá hasta alinear hombros, cadera y rodillas apretando glúteos. Sin hiperextender la zona lumbar."
+        },
+        {
+          "id": "gemelos",
+          "nombre": "Elevación de gemelos",
+          "series": 2,
+          "reps": "15",
+          "sugerido": "Peso corporal",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "elevación de gemelos de pie",
+          "como": "Subí los talones lento, sostené un segundo arriba y bajá controlado. Sujetate para el equilibrio. No rebotes."
+        },
+        {
+          "id": "plancha",
+          "nombre": "Plancha frontal",
+          "series": 2,
+          "reps": "25–35 s",
+          "sugerido": "Peso corporal",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Plancha frontal",
+          "como": "Antebrazos y puntas de pie. Cabeza, tronco y cadera alineados; abdomen y glúteos contraídos. Cortá antes de que se hunda la cintura."
+        }
+      ]
+    },
+    {
+      "id": "mie",
+      "nombre": "Torso, espalda y brazos",
+      "diasSemana": [
+        3
+      ],
+      "movilidadMin": "8–10 min",
+      "movilidad": [
+        {
+          "nombre": "Caminata o bici suave",
+          "detalle": "Subí la temperatura sin cansarte.",
+          "dosis": "2 min"
+        },
+        {
+          "nombre": "Gato-vaca",
+          "detalle": "En cuatro apoyos, redondeá y extendé la espalda sin forzar el cuello.",
+          "dosis": "8 reps"
+        },
+        {
+          "nombre": "Rotación torácica",
+          "detalle": "En cuatro apoyos, mano detrás de la cabeza, codo al techo. Pelvis quieta.",
+          "dosis": "8 por lado"
+        },
+        {
+          "nombre": "Deslizamientos en pared",
+          "detalle": "Brazos hacia arriba solo hasta donde no haya dolor.",
+          "dosis": "10 reps"
+        },
+        {
+          "nombre": "Rotación externa con banda",
+          "detalle": "Codos pegados, separá las manos contra la banda.",
+          "dosis": "12 reps"
+        },
+        {
+          "nombre": "Retracción escapular",
+          "detalle": "Omóplatos atrás y abajo, sin encoger los hombros.",
+          "dosis": "10 reps"
+        }
+      ],
+      "ejercicios": [
+        {
+          "id": "press-pecho",
+          "nombre": "Press de pecho con mancuernas",
+          "series": 3,
+          "reps": "10",
+          "sugerido": "7,5–10 kg cada mano",
+          "descanso": 105,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Press de pecho con mancuernas",
+          "como": "Acostado en banco, pies apoyados. Empujá sin chocar las pesas y bajá controlado, codos algo por debajo de la línea de los hombros. Si molesta el hombro, reducí recorrido o cambiá por flexiones inclinadas."
+        },
+        {
+          "id": "remo",
+          "nombre": "Remo con mancuerna",
+          "series": 3,
+          "reps": "10 por lado",
+          "sugerido": "8–10 kg",
+          "descanso": 105,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "remo con mancuerna a una mano en banco",
+          "como": "Mano y rodilla en el banco, espalda neutra. Llevá la mancuerna hacia la cadera, codo cerca del cuerpo. Bajá sin girar el tronco."
+        },
+        {
+          "id": "press-hombro",
+          "nombre": "Press de hombros",
+          "series": 2,
+          "reps": "10",
+          "sugerido": "4–6 kg cada mano",
+          "descanso": 90,
+          "conPeso": true,
+          "etiqueta": "Solo si no duele",
+          "grupo": null,
+          "video": "Press de hombros",
+          "como": "Sentado con respaldo, empujá hacia arriba sin arquear la espalda y bajá despacio. Si aparece dolor, omitilo: no es imprescindible en esta etapa."
+        },
+        {
+          "id": "jalon",
+          "nombre": "Jalón al pecho",
+          "series": 3,
+          "reps": "12",
+          "sugerido": "20–25 kg",
+          "descanso": 90,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Jalón al pecho",
+          "como": "Barra algo más abierta que los hombros. Bajala a la parte alta del pecho llevando los codos abajo. Nunca detrás de la nuca, sin balancearte."
+        },
+        {
+          "id": "face-pull",
+          "nombre": "Face pull",
+          "series": 2,
+          "reps": "15",
+          "sugerido": "Carga muy liviana",
+          "descanso": 60,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Face pull",
+          "como": "Cuerda a la altura de la cara, tirá hacia la frente separando las manos. Hombros lejos de las orejas, regreso controlado. Técnica antes que peso."
+        },
+        {
+          "id": "curl",
+          "nombre": "Curl de bíceps",
+          "series": 2,
+          "reps": "12",
+          "sugerido": "5–7,5 kg cada mano",
+          "descanso": 60,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Curl de bíceps",
+          "como": "De pie, codos junto al cuerpo. Subí las mancuernas hacia los hombros y bajá lento, sin balancear el tronco."
+        },
+        {
+          "id": "triceps",
+          "nombre": "Tríceps en polea",
+          "series": 2,
+          "reps": "12",
+          "sugerido": "10–15 kg",
+          "descanso": 60,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Tríceps en polea",
+          "como": "Con cuerda o barra, codos pegados al cuerpo. Extendé hacia abajo y volvé sin mover los codos."
+        },
+        {
+          "id": "pallof",
+          "nombre": "Pallof press",
+          "series": 2,
+          "reps": "10 por lado",
+          "sugerido": "Banda",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": "Core: elegí uno",
+          "grupo": "core",
+          "video": "Pallof press",
+          "como": "De costado a una banda anclada a la altura del pecho. Sujetá frente al esternón y extendé los brazos sin dejar que el tronco rote."
+        },
+        {
+          "id": "plancha-lat",
+          "nombre": "Plancha lateral",
+          "series": 2,
+          "reps": "20 s por lado",
+          "sugerido": "Rodillas o pies",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": "Core: elegí uno",
+          "grupo": "core",
+          "video": "Plancha lateral",
+          "como": "Antebrazo y rodillas (versión inicial) o pies. Elevá la cadera y mantené el cuerpo alineado."
+        },
+        {
+          "id": "dead-bug",
+          "nombre": "Dead bug",
+          "series": 2,
+          "reps": "8 por lado",
+          "sugerido": "Peso corporal",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": "Core: elegí uno",
+          "grupo": "core",
+          "video": "Dead bug",
+          "como": "Boca arriba, brazos al techo, caderas y rodillas a 90°. Alejá brazo y pierna contrarios sin despegar la zona lumbar del suelo."
+        }
+      ]
+    },
+    {
+      "id": "vie",
+      "nombre": "Fuerza integral y desplazamientos",
+      "diasSemana": [
+        5
+      ],
+      "movilidadMin": "8–12 min",
+      "movilidad": [
+        {
+          "nombre": "Bici o caminata",
+          "detalle": "Ritmo suave y progresivo.",
+          "dosis": "2 min"
+        },
+        {
+          "nombre": "Rodilla a la pared",
+          "detalle": "Rodilla adelante con el talón apoyado.",
+          "dosis": "8 por lado"
+        },
+        {
+          "nombre": "90/90 de cadera",
+          "detalle": "Rodillas de un lado al otro, controlado.",
+          "dosis": "8 cambios"
+        },
+        {
+          "nombre": "Zancada corta con rotación",
+          "detalle": "Girá el tronco hacia la pierna de adelante. No profundices si tira el aductor.",
+          "dosis": "5 por lado"
+        },
+        {
+          "nombre": "Puente de glúteos",
+          "detalle": "Elevá la pelvis apretando glúteos; bajá despacio.",
+          "dosis": "10 reps"
+        },
+        {
+          "nombre": "Rotación externa con banda",
+          "detalle": "Codos pegados; abrí las manos contra la banda.",
+          "dosis": "12 reps"
+        },
+        {
+          "nombre": "Desplazamiento lateral suave",
+          "detalle": "Pasos cortos de lado a lado, sin cruzar los pies.",
+          "dosis": "2 × 15 s"
+        }
+      ],
+      "ejercicios": [
+        {
+          "id": "swing",
+          "nombre": "Swing con kettlebell",
+          "series": 2,
+          "reps": "10",
+          "sugerido": "8–12 kg",
+          "descanso": 105,
+          "conPeso": true,
+          "etiqueta": "Solo si dominás la técnica",
+          "grupo": null,
+          "video": "Swing con kettlebell",
+          "como": "Pies algo más abiertos que la cadera. Cadera atrás, rodillas blandas, la pesa pasa entre los muslos. Impulsá la cadera adelante; los brazos acompañan. Si no conocés la técnica, hacé puente de glúteos 3 × 12."
+        },
+        {
+          "id": "bulgara",
+          "nombre": "Sentadilla búlgara",
+          "series": 2,
+          "reps": "8 por pierna",
+          "sugerido": "Sin peso",
+          "descanso": 90,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Sentadilla búlgara",
+          "como": "Empeine del pie de atrás en un banco bajo. Bajá poco y controlado, rodilla alineada con el pie. Subí empujando el suelo. Si molesta rodilla o aductor, reemplazá por sentarte y pararte de un banco."
+        },
+        {
+          "id": "flexiones",
+          "nombre": "Flexiones",
+          "series": 2,
+          "reps": "8–12",
+          "sugerido": "Peso corporal",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Flexiones",
+          "como": "Manos algo más abiertas que los hombros, cuerpo alineado. Bajá controlado y empujá. Más fácil: manos apoyadas en un banco."
+        },
+        {
+          "id": "rotacion-banda",
+          "nombre": "Rotación con banda",
+          "series": 2,
+          "reps": "10 por lado",
+          "sugerido": "Banda liviana",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Rotación con banda",
+          "como": "Banda a la altura del pecho, pies firmes y rodillas suaves. Girá el tronco en un rango corto y controlado, sin retorcer la zona lumbar."
+        },
+        {
+          "id": "farmer",
+          "nombre": "Farmer walk",
+          "series": 2,
+          "reps": "20–30 s",
+          "sugerido": "8–12 kg por mano",
+          "descanso": 60,
+          "conPeso": true,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "Farmer walk",
+          "como": "Una mancuerna en cada mano. Pasos cortos, postura alta, abdomen activo y hombros relajados. Un peso que no te haga inclinarte."
+        },
+        {
+          "id": "lateral",
+          "nombre": "Desplazamiento lateral",
+          "series": 2,
+          "reps": "15–20 s",
+          "sugerido": "Posición atlética",
+          "descanso": 60,
+          "conPeso": false,
+          "etiqueta": null,
+          "grupo": null,
+          "video": "desplazamiento lateral pádel ejercicio",
+          "como": "Pasos cortos de lado a lado. Frená con control, rodillas alineadas, sin cruzar los pies. Sin velocidad máxima al principio."
+        },
+        {
+          "id": "split-step",
+          "nombre": "Split step y salida",
+          "series": 2,
+          "reps": "4 por lado",
+          "sugerido": "Opcional",
+          "descanso": 90,
+          "conPeso": false,
+          "etiqueta": "Opcional",
+          "grupo": null,
+          "video": "split step pádel",
+          "como": "Pequeño rebote y, al caer, salí con un paso corto hacia un costado. Descansos amplios. Omitilo si estás cansado, con dolor o con partido exigente cerca."
+        }
+      ]
+    }
+  ],
+  "vueltaCalma": [
+    {
+      "nombre": "Caminar suave",
+      "detalle": "Con respiraciones lentas.",
+      "dosis": "2 min"
+    },
+    {
+      "nombre": "Movilidad cómoda",
+      "detalle": "Cadera, gemelos, pecho y espalda. Sin rebotes ni forzar el aductor.",
+      "dosis": "2–3 min"
+    }
+  ],
+  "cuidados": [
+    {
+      "titulo": "Ajustes alrededor del pádel",
+      "items": [
+        "Si el partido del día anterior fue muy intenso, hacé la mitad de las series de piernas o pasá la sesión a otro día.",
+        "El viernes, liviano si jugás torneo el fin de semana: omití swing, búlgaras y velocidad si llegás cargado.",
+        "Con calor, hidratate bien y no uses el gimnasio para compensar un pádel agotador."
+      ]
+    },
+    {
+      "titulo": "Cómo elegir el peso",
+      "items": [
+        "Los pesos son orientativos; en máquinas cambian según el modelo.",
+        "Si no completás las repeticiones con buena técnica, bajá entre 10 y 20%.",
+        "Si te sobran más de 5 repeticiones, subí lo mínimo la próxima vez."
+      ]
+    },
+    {
+      "titulo": "Señales para frenar",
+      "items": [
+        "Dolor agudo, más inflamación, inestabilidad o dolor que cambia cómo caminás.",
+        "Rodilla derecha y aductor izquierdo: ejercicios de una pierna y desplazamientos, de a poco.",
+        "Si las molestias siguen, consultá a un profesional antes de progresar."
+      ]
+    }
+  ]
+}

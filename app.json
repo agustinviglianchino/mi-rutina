@@ -1,25 +1,37 @@
 {
   "expo": {
-    "name": "rutina-app",
-    "slug": "rutina-app",
+    "name": "Remate",
+    "slug": "remate",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.agustinviglianchino.remate",
+      "supportsTablet": false
     },
     "android": {
+      "package": "com.agustinviglianchino.remate",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FF5A1F"
+      }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-audio",
+      "expo-font",
+      "expo-router"
+    ],
+    "scheme": "remate",
+    "backgroundColor": "#0E0E10",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0E0E10"
     }
   }
 }

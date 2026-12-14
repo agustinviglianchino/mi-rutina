@@ -1,0 +1,110 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { hoyISO } from "./fechas";
+import { planGuardado, planRemoto } from "./plan";
+import type { Datos, Plan, Sesion } from "./tipos";
+
+const K = "remate.datos.v1";
+const VACIO: Datos = { pesos: {}, registro: [], inicio: null, sesion: null };
+
+type Ctx = {
+  listo: boolean; plan: Plan | null; datos: Datos; planNuevo: boolean; cerrarAviso: () => void;
+  sesionDe: (dia: string) => Sesion;
+  editarSesion: (dia: string, fn: (s: Sesion) => Sesion) => void;
+  ponerPeso: (eid: string, kg: number) => void;
+  terminar: (dia: string) => void;
+  semana: () => number;
+  diaSugerido: () => string;
+  borrarTodo: () => void;
+};
+const Contexto = createContext<Ctx | null>(null);
+export const useApp = () => useContext(Contexto)!;
+
+const nueva = (dia: string): Sesion => ({ fecha: hoyISO(), dia, hechas: {}, mov: [], calma: [], energia: 0, molestias: "" });
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [datos, setDatos] = useState<Datos>(VACIO);
+  const [listo, setListo] = useState(false);
+  const [planNuevo, setPlanNuevo] = useState(false);
+  const cargado = useRef(false);
+
+  useEffect(() => {
+    (async () => {
+      const p = await planGuardado();
+      setPlan(p);
+      try {
+        const g = JSON.parse((await AsyncStorage.getItem(K)) || "null");
+        if (g) setDatos({ ...VACIO, ...g });
+      } catch {}
+      cargado.current = true;
+      setListo(true);
+      const r = await planRemoto(p);
+      if (r) { setPlan(r); setPlanNuevo(true); }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!cargado.current) return;
+    const t = setTimeout(() => AsyncStorage.setItem(K, JSON.stringify(datos)).catch(() => {}), 300);
+    return () => clearTimeout(t);
+  }, [datos]);
+
+  const sesionDe = useCallback((dia: string) => {
+    const s = datos.sesion;
+    return s && s.fecha === hoyISO() && s.dia === dia ? s : nueva(dia);
+  }, [datos.sesion]);
+
+  const editarSesion = useCallback((dia: string, fn: (s: Sesion) => Sesion) => {
+    setDatos((d) => {
+      const s = d.sesion && d.sesion.fecha === hoyISO() && d.sesion.dia === dia ? d.sesion : nueva(dia);
+      return { ...d, sesion: fn(s), inicio: d.inicio || hoyISO() };
+    });
+  }, []);
+
+  const ponerPeso = useCallback((eid: string, kg: number) => {
+    setDatos((d) => {
+      const h = (d.pesos[eid] || []).filter((x) => x.fecha !== hoyISO());
+      return { ...d, pesos: { ...d.pesos, [eid]: [...h, { fecha: hoyISO(), kg }].slice(-120) } };
+    });
+  }, []);
+
+  const terminar = useCallback((dia: string) => {
+    setDatos((d) => {
+      const s = d.sesion && d.sesion.fecha === hoyISO() && d.sesion.dia === dia ? d.sesion : nueva(dia);
+      const series = Object.values(s.hechas).reduce((a, h) => a + h.filter(Boolean).length, 0);
+      let volumen = 0;
+      for (const [eid, h] of Object.entries(s.hechas)) {
+        const kg = (d.pesos[eid] || []).find((x) => x.fecha === hoyISO())?.kg || 0;
+        volumen += kg * h.filter(Boolean).length;
+      }
+      const reg = [...d.registro.filter((r) => r.fecha !== hoyISO()),
+        { fecha: hoyISO(), dia, energia: s.energia, molestias: s.molestias, series, volumen }].slice(-400);
+      return { ...d, registro: reg };
+    });
+  }, []);
+
+  const semana = useCallback(() => {
+    if (!datos.inicio || !plan) return 1;
+    const dias = Math.round((new Date(hoyISO() + "T12:00").getTime() - new Date(datos.inicio + "T12:00").getTime()) / 864e5);
+    return Math.min(plan.semanas, Math.floor(dias / 7) + 1);
+  }, [datos.inicio, plan]);
+
+  const diaSugerido = useCallback(() => {
+    if (!plan) return "";
+    if (datos.sesion && datos.sesion.fecha === hoyISO()) return datos.sesion.dia;
+    const wd = new Date().getDay();
+    for (let i = 0; i < 7; i++) {
+      const d = plan.dias.find((x) => x.diasSemana.includes((wd + i) % 7));
+      if (d) return d.id;
+    }
+    return plan.dias[0].id;
+  }, [plan, datos.sesion]);
+
+  const borrarTodo = useCallback(() => setDatos(VACIO), []);
+
+  const v = useMemo(() => ({ listo, plan, datos, planNuevo, cerrarAviso: () => setPlanNuevo(false),
+    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo }),
+    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo]);
+  return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
+}

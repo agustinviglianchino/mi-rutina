@@ -1,0 +1,100 @@
+import React, { useState } from "react";
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { corta, hoyISO } from "../lib/fechas";
+import { C, F } from "../lib/tema";
+import type { Ejercicio } from "../lib/tipos";
+import { Etiqueta, Tarjeta, toque } from "./ui";
+
+type P = {
+  e: Ejercicio; n: number; hechas: boolean[]; historial: { fecha: string; kg: number }[];
+  onSerie: (i: number, kg: number | null) => void; onPeso: (kg: number) => void;
+};
+
+export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso }: P) {
+  const deHoy = historial.find((x) => x.fecha === hoyISO());
+  const anterior = [...historial].reverse().find((x) => x.fecha !== hoyISO());
+  const [kg, setKg] = useState<string>(deHoy ? String(deHoy.kg) : anterior ? String(anterior.kg) : "");
+  const [abierto, setAbierto] = useState(false);
+  const nOk = hechas.filter(Boolean).length;
+  const listo = nOk === e.series;
+  const num = () => { const v = parseFloat(kg.replace(",", ".")); return isNaN(v) ? null : v; };
+  const paso = (d: number) => {
+    const v = Math.max(0, Math.round(((num() ?? 0) + d) * 2) / 2);
+    setKg(String(v)); onPeso(v); toque();
+  };
+
+  return (
+    <Tarjeta ok={listo}>
+      <View style={s.cab}>
+        <Text style={s.nom}><Text style={{ color: C.acc }}>{n}. </Text>{e.nombre}</Text>
+        <Text style={s.meta}>{e.series} × {e.reps}</Text>
+      </View>
+      <View style={s.tags}>
+        {e.etiqueta ? <Etiqueta>{e.etiqueta}</Etiqueta> : null}
+        <Etiqueta color={C.soft} fondo={C.card2}>{e.sugerido}</Etiqueta>
+      </View>
+
+      {e.conPeso ? (
+        <View style={s.pesoFila}>
+          <Pressable accessibilityLabel="Bajar 2,5 kilos" onPress={() => paso(-2.5)} style={s.paso}><Text style={s.pasoT}>−</Text></Pressable>
+          <View style={s.kgBox}>
+            <TextInput value={kg} onChangeText={setKg} onEndEditing={() => { const v = num(); if (v !== null) onPeso(v); }}
+              keyboardType="decimal-pad" placeholder="0" placeholderTextColor={C.soft} style={s.kg}
+              accessibilityLabel={"Peso en kilos para " + e.nombre} selectTextOnFocus />
+            <Text style={s.kgU}>kg</Text>
+          </View>
+          <Pressable accessibilityLabel="Subir 2,5 kilos" onPress={() => paso(2.5)} style={s.paso}><Text style={s.pasoT}>+</Text></Pressable>
+          <Text style={s.ult} numberOfLines={2}>{anterior ? `Última vez\n${anterior.kg} kg · ${corta(anterior.fecha)}` : "Primera vez:\narrancá liviano"}</Text>
+        </View>
+      ) : null}
+
+      <View style={s.series}>
+        {Array.from({ length: e.series }, (_, i) => (
+          <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: !!hechas[i] }} accessibilityLabel={"Serie " + (i + 1)}
+            onPress={() => { toque(); onSerie(i, e.conPeso ? num() : null); }}
+            style={[s.serie, hechas[i] && s.serieOk]}>
+            <Text style={[s.serieT, hechas[i] && { color: "#fff" }]}>{hechas[i] ? "✓" : i + 1}</Text>
+          </Pressable>
+        ))}
+        <Text style={s.desc}>⏱ {e.descanso >= 90 ? "1:" + String(e.descanso - 60).padStart(2, "0") : e.descanso + " s"}</Text>
+      </View>
+
+      <Pressable onPress={() => setAbierto(!abierto)} style={s.comoBtn} accessibilityRole="button">
+        <Text style={s.comoBtnT}>{abierto ? "▾" : "▸"} Cómo se hace</Text>
+      </Pressable>
+      {abierto ? (
+        <View>
+          <Text style={s.como}>{e.como}</Text>
+          <Pressable style={s.yt} accessibilityRole="link"
+            onPress={() => Linking.openURL("https://www.youtube.com/results?search_query=" + encodeURIComponent(e.video + " técnica correcta"))}>
+            <Text style={s.ytT}>▶  Ver videos de cómo se hace</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </Tarjeta>
+  );
+}
+
+const s = StyleSheet.create({
+  cab: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 10 },
+  nom: { flex: 1, color: C.ink, fontFamily: F.titulo, fontSize: 25, lineHeight: 27 },
+  meta: { color: C.ink, fontFamily: F.fuerte, fontSize: 15 },
+  tags: { flexDirection: "row", flexWrap: "wrap" },
+  pesoFila: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
+  paso: { width: 44, height: 48, borderRadius: 12, backgroundColor: C.card2, alignItems: "center", justifyContent: "center" },
+  pasoT: { color: C.ink, fontFamily: F.fuerte, fontSize: 22 },
+  kgBox: { flexDirection: "row", alignItems: "baseline", backgroundColor: C.bg, borderRadius: 12, borderWidth: 2, borderColor: C.line, paddingHorizontal: 10, height: 48, alignContent: "center" },
+  kg: { color: C.ink, fontFamily: F.titulo, fontSize: 26, width: 58, textAlign: "right", height: 44, paddingVertical: 0 },
+  kgU: { color: C.soft, fontFamily: F.medio, fontSize: 13, marginLeft: 4 },
+  ult: { flex: 1, color: C.soft, fontFamily: F.texto, fontSize: 12, lineHeight: 16, marginLeft: 4 },
+  series: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
+  serie: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
+  serieOk: { backgroundColor: C.ok, borderColor: C.ok },
+  serieT: { color: C.ink, fontFamily: F.titulo, fontSize: 20 },
+  desc: { color: C.soft, fontFamily: F.medio, fontSize: 13, marginLeft: 4 },
+  comoBtn: { marginTop: 10, minHeight: 36, justifyContent: "center" },
+  comoBtnT: { color: C.acc, fontFamily: F.fuerte, fontSize: 14 },
+  como: { color: C.ink, fontFamily: F.texto, fontSize: 15, lineHeight: 22, opacity: 0.9 },
+  yt: { marginTop: 12, alignSelf: "flex-start", backgroundColor: "#E62117", borderRadius: 12, paddingHorizontal: 14, minHeight: 44, justifyContent: "center" },
+  ytT: { color: "#fff", fontFamily: F.fuerte, fontSize: 15 },
+});
