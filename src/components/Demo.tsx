@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
-import { DEMOS } from "../data/demos";
+import { DEMOS, UNA_FOTO } from "../data/demos";
 import { C, F } from "../lib/tema";
 
 const BASE = Platform.OS === "web" ? "/mi-rutina/demos/" : "https://agustinviglianchino.github.io/mi-rutina/demos/";
@@ -8,20 +8,21 @@ const BASE = Platform.OS === "web" ? "/mi-rutina/demos/" : "https://agustinvigli
 /** Demostración animada: alterna la posición inicial y la final del ejercicio. */
 export function Demo({ id }: { id: string }) {
   const d = DEMOS[id];
+  const una = !!d && UNA_FOTO.has(d);
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (!d) return;
+    if (!d || una) return;
     const t = setInterval(() => setI((x) => 1 - x), 1100);
     return () => clearInterval(t);
-  }, [d]);
+  }, [d, una]);
   if (!d) return null;
   return (
     <View style={s.caja} accessibilityLabel="Demostración del ejercicio">
-      {[0, 1].map((k) => (
+      {(una ? [0] : [0, 1]).map((k) => (
         <Image key={k} source={{ uri: BASE + d + "/" + k + ".jpg" }} resizeMode="contain"
           style={[StyleSheet.absoluteFill, { opacity: i === k ? 1 : 0 }]} />
       ))}
-      <View style={s.chip}><Text style={s.chipT}>{i === 0 ? "1 · Inicio" : "2 · Final"}</Text></View>
+      {una ? null : <View style={s.chip}><Text style={s.chipT}>{i === 0 ? "1 · Inicio" : "2 · Final"}</Text></View>}
     </View>
   );
 }

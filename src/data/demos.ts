@@ -54,5 +54,16 @@ export const DEMOS: Record<string, string> = {
  "press-hombro": "press-hombros",
  "triceps": "triceps-polea",
  "plancha-lat": "plancha-lateral",
- "lateral": "paso-lateral-banda"
+ "lateral": "paso-lateral-banda",
+ "rumano-una": "rumano-una",
+ "press-landmine": "press-landmine",
+ "pike": "pike",
+ "copenhague": "copenhague",
+ "pogo": "pogo",
+ "lenador": "lenador",
+ "desplazamiento": "desplazamiento",
+ "split-step": "split-step",
 };
+
+/** Demos con una sola foto (posición clave, sin animación). */
+export const UNA_FOTO = new Set(["pike", "copenhague", "desplazamiento"]);
