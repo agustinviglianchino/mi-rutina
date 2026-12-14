@@ -23,12 +23,18 @@ if(u.pathname.endsWith('/rutina.json')){{e.respondWith(fetch(e.request).catch(()
 if(e.request.mode==='navigate'){{e.respondWith(fetch(e.request).catch(()=>caches.match('{B}/')));return}}
 e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{{const c=res.clone();caches.open(V).then(x=>x.put(e.request,c));return res}})))}});
 """)
+GUARD = r'''<style>html,body{background:#0E0E10}</style><script>window.__err=[];window.addEventListener('error',function(e){window.__err.push(e.message||String(e))});window.addEventListener('unhandledrejection',function(e){window.__err.push(String(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){var r=document.getElementById('root');if(r&&r.innerText.trim())return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0E0E10;color:#F4F1EC;font:16px system-ui;padding:28px;display:flex;flex-direction:column;justify-content:center;z-index:9';
+d.innerHTML='<b style="font-size:24px">La app no cargó</b><p style="color:#A1A1AA">Tus datos están a salvo. Tocá Reparar para bajar la última versión.</p><button id="rep" style="background:#FF5A1F;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800">Reparar</button><p id="det" style="color:#A1A1AA;font-size:12px;margin-top:20px"></p>';
+document.body.appendChild(d);document.getElementById('det').textContent='Detalle: '+(window.__err.join(' | ')||'sin error');
+document.getElementById('rep').onclick=function(){var p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(p).then(function(){location.reload()},function(){location.reload()})}},12000)</script>'''
 h = open(f'{D}/index.html').read()
 extra = (f'<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="{B}/manifest.json">'
          f'<link rel="apple-touch-icon" href="{B}/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">'
          '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
          '<meta name="apple-mobile-web-app-title" content="Remate"><meta name="theme-color" content="#FF5A1F">')
 h = h.replace('</head>', extra + '</head>')
+h = h.replace('<head>', '<head>' + GUARD, 1)
 h = re.sub(r'<meta name="viewport"[^>]*>', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">', h)
 h = h.replace('</body>', f"<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('{B}/sw.js',{{scope:'{B}/'}})</script></body>")
 open(f'{D}/index.html', 'w').write(h)
