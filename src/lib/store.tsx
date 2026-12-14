@@ -2,10 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { hoyISO } from "./fechas";
 import { planGuardado, planRemoto } from "./plan";
+import { generarPlan, type Perfil } from "./generar";
 import type { Datos, Plan, Sesion } from "./tipos";
 
 const K = "remate.datos.v1";
-const VACIO: Datos = { pesos: {}, registro: [], inicio: null, sesion: null };
+const VACIO: Datos = { pesos: {}, registro: [], inicio: null, sesion: null, fuente: null, perfil: null, planPropio: null };
 
 type Ctx = {
   listo: boolean; plan: Plan | null; datos: Datos; planNuevo: boolean; cerrarAviso: () => void;
@@ -16,6 +17,12 @@ type Ctx = {
   semana: () => number;
   diaSugerido: () => string;
   borrarTodo: () => void;
+  usarPlanAgustin: () => void;
+  crearPlan: (p: Perfil) => void;
+  guardarPlan: (p: Plan) => void;
+  rearmar: () => void;
+  exportar: () => string;
+  importar: (txt: string) => boolean;
 };
 const Contexto = createContext<Ctx | null>(null);
 export const useApp = () => useContext(Contexto)!;
@@ -23,7 +30,7 @@ export const useApp = () => useContext(Contexto)!;
 const nueva = (dia: string): Sesion => ({ fecha: hoyISO(), dia, hechas: {}, mov: [], calma: [], energia: 0, molestias: "" });
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [planBase, setPlan] = useState<Plan | null>(null);
   const [datos, setDatos] = useState<Datos>(VACIO);
   const [listo, setListo] = useState(false);
   const [planNuevo, setPlanNuevo] = useState(false);
@@ -35,7 +42,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setPlan(p);
       try {
         const g = JSON.parse((await AsyncStorage.getItem(K)) || "null");
-        if (g) setDatos({ ...VACIO, ...g });
+        if (g) {
+          const d = { ...VACIO, ...g };
+          // Quien ya usaba la app antes de la bienvenida tenía la rutina de pádel.
+          if (!d.fuente && (d.registro.length || Object.keys(d.pesos).length)) d.fuente = "agustin";
+          setDatos(d);
+        }
       } catch {}
       cargado.current = true;
       setListo(true);
@@ -49,6 +61,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const t = setTimeout(() => AsyncStorage.setItem(K, JSON.stringify(datos)).catch(() => {}), 300);
     return () => clearTimeout(t);
   }, [datos]);
+
+  const plan = datos.fuente === "propia" ? datos.planPropio || null : datos.fuente === "agustin" ? planBase : null;
 
   const sesionDe = useCallback((dia: string) => {
     const s = datos.sesion;
@@ -102,9 +116,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [plan, datos.sesion]);
 
   const borrarTodo = useCallback(() => setDatos(VACIO), []);
+  const usarPlanAgustin = useCallback(() => setDatos((d) => ({ ...d, fuente: "agustin", sesion: null })), []);
+  const crearPlan = useCallback((p: Perfil) => setDatos((d) => ({ ...d, fuente: "propia", perfil: p, planPropio: generarPlan(p), sesion: null, inicio: null })), []);
+  const guardarPlan = useCallback((p: Plan) => setDatos((d) => ({ ...d, fuente: "propia", planPropio: { ...p, actualizado: hoyISO() } })), []);
+  const rearmar = useCallback(() => setDatos((d) => ({ ...d, fuente: null, sesion: null })), []);
+  const exportar = useCallback(() => JSON.stringify({ app: "remate", version: 1, fecha: hoyISO(), datos }), [datos]);
+  const importar = useCallback((txt: string) => {
+    try {
+      const j = JSON.parse(txt);
+      if (j?.app !== "remate" || !j.datos || !Array.isArray(j.datos.registro)) return false;
+      setDatos({ ...VACIO, ...j.datos });
+      return true;
+    } catch { return false; }
+  }, []);
 
   const v = useMemo(() => ({ listo, plan, datos, planNuevo, cerrarAviso: () => setPlanNuevo(false),
-    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo }),
-    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo]);
+    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, exportar, importar }),
+    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, exportar, importar]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }

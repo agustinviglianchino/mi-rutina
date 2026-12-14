@@ -1,5 +1,6 @@
-import React from "react";
-import { Alert, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import React, { useState } from "react";
+import { Alert, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Seccion, Tarjeta } from "../../components/ui";
 import { DIAS } from "../../lib/fechas";
@@ -9,8 +10,27 @@ import { C, F } from "../../lib/tema";
 export default function PlanPantalla() {
   const app = useApp();
   const ins = useSafeAreaInsets();
+  const [pegar, setPegar] = useState<string | null>(null);
+  const [msg, setMsg] = useState("");
   const plan = app.plan;
   if (!plan) return null;
+  const copia = async () => {
+    const txt = app.exportar();
+    if (Platform.OS === "web") {
+      const b = new Blob([txt], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "remate-copia-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      setMsg("Copia descargada. Guardala en tu celu o mandátela por mail.");
+    } else {
+      await Share.share({ message: txt, title: "Copia de Remate" }).catch(() => {});
+    }
+  };
+  const restaurar = () => {
+    if (Platform.OS === "web") {
+      const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+      i.onchange = async () => { const f = i.files?.[0]; if (!f) return; setMsg(app.importar(await f.text()) ? "¡Listo! Tus datos volvieron." : "Ese archivo no es una copia de Remate."); };
+      i.click();
+    } else setPegar("");
+  };
   const sem = app.semana();
   const borrar = () => {
     const ok = () => app.borrarTodo();
@@ -48,6 +68,23 @@ export default function PlanPantalla() {
           </Tarjeta>
         ))}
 
+        <Seccion>Tu rutina</Seccion>
+        <Boton onPress={() => router.push("/editar")}>Editar rutina</Boton>
+        <Boton tipo="borde" onPress={() => { app.rearmar(); router.replace("/bienvenida"); }}>Armar una rutina nueva</Boton>
+
+        <Seccion>Copia de seguridad</Seccion>
+        <Tarjeta><Text style={s.p}>Tus pesos e historial se guardan solo en este celular. Hacé una copia cada tanto: si cambiás de teléfono o borrás la app, la restaurás y no perdés nada.</Text></Tarjeta>
+        <Boton tipo="borde" onPress={copia}>Guardar copia</Boton>
+        <Boton tipo="borde" onPress={restaurar}>Restaurar copia</Boton>
+        {pegar !== null ? (
+          <Tarjeta>
+            <Text style={s.p}>Pegá acá el texto de tu copia:</Text>
+            <TextInput value={pegar} onChangeText={setPegar} multiline style={s.pegar} placeholderTextColor={C.soft} />
+            <Boton onPress={() => { setMsg(app.importar(pegar) ? "¡Listo! Tus datos volvieron." : "Ese texto no es una copia de Remate."); setPegar(null); }}>Restaurar</Boton>
+          </Tarjeta>
+        ) : null}
+        {msg ? <Text style={[s.p, { color: C.ok, marginTop: 10 }]}>{msg}</Text> : null}
+
         <Text style={s.ver}>Rutina versión {plan.version} · actualizada {plan.actualizado.split("-").reverse().join("/")}</Text>
         <Boton tipo="borde" onPress={borrar}>Borrar mis registros</Boton>
       </View>
@@ -59,5 +96,6 @@ const s = StyleSheet.create({
   sub: { color: C.soft, fontFamily: F.medio, fontSize: 14 },
   semT: { color: C.ink, fontFamily: F.titulo, fontSize: 21 },
   p: { color: C.ink, opacity: 0.88, fontFamily: F.texto, fontSize: 15, lineHeight: 22, marginTop: 6 },
+  pegar: { color: C.ink, fontFamily: F.texto, fontSize: 13, backgroundColor: C.bg, borderRadius: 12, borderWidth: 2, borderColor: C.line, padding: 10, minHeight: 100, marginTop: 8 },
   ver: { color: C.soft, fontFamily: F.texto, fontSize: 12, textAlign: "center", marginTop: 28 },
 });

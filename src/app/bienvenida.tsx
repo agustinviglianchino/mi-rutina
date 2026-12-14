@@ -1,0 +1,145 @@
+import { router } from "expo-router";
+import React, { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Boton, toque } from "../components/ui";
+import type { Lugar, Zona } from "../data/ejercicios";
+import { OBJETIVOS, type Objetivo, type Perfil } from "../lib/generar";
+import { useApp } from "../lib/store";
+import { C, F } from "../lib/tema";
+
+const LUGARES: { id: Lugar; t: string; e: string }[] = [
+  { id: "gym", t: "Gimnasio completo", e: "🏢" }, { id: "mancuernas", t: "Mancuernas en casa", e: "🏠" }, { id: "peso", t: "Solo con mi peso", e: "🤸" }];
+const NIVELES = [{ id: 1, t: "Principiante", d: "Poco o nada de gimnasio" }, { id: 2, t: "Intermedio", d: "Entreno hace meses" }, { id: 3, t: "Avanzado", d: "Entreno hace años" }] as const;
+const ZONAS: { id: Zona; t: string }[] = [{ id: "rodilla", t: "Rodilla" }, { id: "hombro", t: "Hombro" }, { id: "espalda", t: "Espalda baja" }, { id: "muneca", t: "Muñeca" }];
+
+const Op = ({ on, onPress, t, d, e }: { on: boolean; onPress: () => void; t: string; d?: string; e?: string }) => (
+  <Pressable onPress={() => { toque(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.op, on && s.opOn]}>
+    {e ? <Text style={{ fontSize: 26 }}>{e}</Text> : null}
+    <View style={{ flex: 1 }}><Text style={s.opT}>{t}</Text>{d ? <Text style={s.opD}>{d}</Text> : null}</View>
+    <View style={[s.radio, on && { borderColor: C.acc, backgroundColor: C.acc }]} />
+  </Pressable>
+);
+
+export default function Bienvenida() {
+  const app = useApp();
+  const ins = useSafeAreaInsets();
+  const [paso, setPaso] = useState(0);
+  const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [] });
+  const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
+  const fin = () => { app.crearPlan(p); router.replace("/"); };
+  const pasos = 6;
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: ins.top + 24, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+      <View style={{ maxWidth: 560, width: "100%", alignSelf: "center" }}>
+        {paso > 0 ? (
+          <View style={s.top}>
+            <Pressable onPress={() => setPaso(paso - 1)} accessibilityRole="button" style={s.atras}><Text style={s.atrasT}>‹ Atrás</Text></Pressable>
+            <View style={s.dots}>{Array.from({ length: pasos }, (_, i) => <View key={i} style={[s.dot, i < paso && { backgroundColor: C.acc }]} />)}</View>
+          </View>
+        ) : null}
+
+        {paso === 0 ? (
+          <View>
+            <View style={s.logo}><Text style={s.logoT}>R</Text></View>
+            <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
+            <Text style={s.p}>Contestá 5 preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
+            <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
+            <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
+            <Text style={s.aviso}>Las rutinas son orientativas y no reemplazan a un profesor ni a un médico. Ante dolor o lesión, consultá.</Text>
+          </View>
+        ) : null}
+
+        {paso === 1 ? (
+          <View>
+            <Text style={s.h2}>¿Cómo te llamás?</Text>
+            <Text style={s.p}>Para personalizar tu plan. Es opcional.</Text>
+            <TextInput value={p.nombre} onChangeText={(v) => set({ nombre: v.slice(0, 24) })} placeholder="Tu nombre" placeholderTextColor={C.soft} style={s.input} autoFocus returnKeyType="next" onSubmitEditing={() => setPaso(2)} />
+            <Boton onPress={() => setPaso(2)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 2 ? (
+          <View>
+            <Text style={s.h2}>¿Cuál es tu objetivo?</Text>
+            {OBJETIVOS.map((o) => <Op key={o.id} on={p.objetivo === o.id} onPress={() => set({ objetivo: o.id as Objetivo })} t={o.t} d={o.d} e={o.e} />)}
+            <Boton onPress={() => setPaso(3)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 3 ? (
+          <View>
+            <Text style={s.h2}>¿Cuántos días por semana?</Text>
+            <View style={s.nums}>
+              {([2, 3, 4, 5] as const).map((n) => (
+                <Pressable key={n} onPress={() => { toque(); set({ dias: n }); }} style={[s.num, p.dias === n && s.opOn]} accessibilityRole="button" accessibilityState={{ selected: p.dias === n }}>
+                  <Text style={s.numT}>{n}</Text><Text style={s.opD}>días</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.p}>{p.dias <= 3 ? "Ideal para empezar o combinar con otro deporte." : "Más volumen: necesitás dormir y comer bien para recuperar."}</Text>
+            <Boton onPress={() => setPaso(4)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 4 ? (
+          <View>
+            <Text style={s.h2}>Tu nivel y dónde entrenás</Text>
+            {NIVELES.map((n) => <Op key={n.id} on={p.nivel === n.id} onPress={() => set({ nivel: n.id })} t={n.t} d={n.d} />)}
+            <View style={{ height: 16 }} />
+            {LUGARES.map((l) => <Op key={l.id} on={p.lugar === l.id} onPress={() => set({ lugar: l.id })} t={l.t} e={l.e} />)}
+            <Boton onPress={() => setPaso(5)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 5 ? (
+          <View>
+            <Text style={s.h2}>¿Alguna zona para cuidar?</Text>
+            <Text style={s.p}>Evitamos los ejercicios que más la cargan. Podés elegir varias o ninguna.</Text>
+            {ZONAS.map((z) => (
+              <Op key={z.id} on={p.cuidar.includes(z.id)} t={z.t}
+                onPress={() => set({ cuidar: p.cuidar.includes(z.id) ? p.cuidar.filter((x) => x !== z.id) : [...p.cuidar, z.id] })} />
+            ))}
+            <Boton onPress={() => setPaso(6)}>Seguir</Boton>
+          </View>
+        ) : null}
+
+        {paso === 6 ? (
+          <View>
+            <Text style={s.h2}>Listo{p.nombre ? ", " + p.nombre : ""} 💪</Text>
+            <Text style={s.p}>
+              {OBJETIVOS.find((o) => o.id === p.objetivo)?.t} · {p.dias} días por semana · {NIVELES.find((n) => n.id === p.nivel)?.t.toLowerCase()} · {LUGARES.find((l) => l.id === p.lugar)?.t.toLowerCase()}
+              {p.cuidar.length ? " · cuidando " + p.cuidar.map((z) => ZONAS.find((x) => x.id === z)?.t.toLowerCase()).join(", ") : ""}
+            </Text>
+            <Text style={s.aviso}>Esta rutina es orientativa y no reemplaza a un profesor ni a un médico. Si tenés una lesión o una condición de salud, consultá antes de empezar.</Text>
+            <Boton onPress={fin}>Armar mi rutina</Boton>
+          </View>
+        ) : null}
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+  atras: { minHeight: 44, justifyContent: "center" },
+  atrasT: { color: C.soft, fontFamily: F.fuerte, fontSize: 16 },
+  dots: { flexDirection: "row", gap: 6 },
+  dot: { width: 22, height: 6, borderRadius: 3, backgroundColor: C.line },
+  logo: { width: 72, height: 72, borderRadius: 20, backgroundColor: C.acc, alignItems: "center", justifyContent: "center", marginTop: 20 },
+  logoT: { color: "#fff", fontFamily: F.titulo, fontSize: 52 },
+  h1: { color: C.ink, fontFamily: F.titulo, fontSize: 54, lineHeight: 56, marginTop: 24 },
+  h2: { color: C.ink, fontFamily: F.titulo, fontSize: 38, lineHeight: 40, marginBottom: 6 },
+  p: { color: C.soft, fontFamily: F.texto, fontSize: 16, lineHeight: 23, marginTop: 8 },
+  aviso: { color: C.soft, fontFamily: F.texto, fontSize: 13, lineHeight: 19, marginTop: 20, opacity: 0.85 },
+  input: { color: C.ink, fontFamily: F.medio, fontSize: 20, backgroundColor: C.card, borderRadius: 14, borderWidth: 2, borderColor: C.line, padding: 16, marginTop: 16 },
+  op: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: C.card, borderWidth: 2, borderColor: C.line, borderRadius: 16, padding: 14, marginTop: 10, minHeight: 60 },
+  opOn: { borderColor: C.acc, backgroundColor: C.accSoft },
+  opT: { color: C.ink, fontFamily: F.fuerte, fontSize: 16 },
+  opD: { color: C.soft, fontFamily: F.texto, fontSize: 13, marginTop: 2 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.line },
+  nums: { flexDirection: "row", gap: 10, marginTop: 12 },
+  num: { flex: 1, alignItems: "center", backgroundColor: C.card, borderWidth: 2, borderColor: C.line, borderRadius: 16, paddingVertical: 16 },
+  numT: { color: C.ink, fontFamily: F.titulo, fontSize: 40 },
+});

@@ -1,3 +1,4 @@
+import { Redirect } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,7 +17,8 @@ export default function Hoy() {
   const ins = useSafeAreaInsets();
   const [elegido, setElegido] = useState<string | null>(null);
   const [movAbierta, setMovAbierta] = useState(true);
-  if (!app.plan) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  if (!app.listo) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  if (!app.plan) return <Redirect href="/bienvenida" />;
   const plan = app.plan;
   const diaId = elegido || app.diaSugerido();
   const dia = plan.dias.find((d) => d.id === diaId) || plan.dias[0];
@@ -68,7 +70,7 @@ export default function Hoy() {
       </View>
 
       <View style={s.cuerpo}>
-        {app.planNuevo ? (
+        {app.planNuevo && app.datos.fuente === "agustin" ? (
           <Pressable onPress={app.cerrarAviso}><Tarjeta style={{ borderColor: C.acc }}><Text style={s.aviso}>✨ Tu rutina se actualizó. Tocá para cerrar.</Text></Tarjeta></Pressable>
         ) : null}
 

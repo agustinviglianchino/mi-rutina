@@ -40,7 +40,7 @@ const s = StyleSheet.create({
   tagT: { fontFamily: F.fuerte, fontSize: 12 },
   btn: { backgroundColor: C.acc, borderRadius: 16, minHeight: 56, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 16 },
   btnBorde: { backgroundColor: "transparent", borderWidth: 2, borderColor: C.line },
-  btnT: { color: "#fff", fontFamily: F.titulo, fontSize: 22, letterSpacing: 0.5 },
+  btnT: { color: "#fff", fontFamily: F.titulo, fontSize: 22, letterSpacing: 0.5, textAlign: "center" },
   fila: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line, minHeight: 56 },
   check: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: C.line, alignItems: "center", justifyContent: "center" },
   checkT: { color: "#fff", fontFamily: F.fuerte, fontSize: 16 },

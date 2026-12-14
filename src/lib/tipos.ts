@@ -20,4 +20,7 @@ export type Datos = {
   registro: Registro[];
   inicio: string | null;
   sesion: Sesion | null;
+  fuente?: "agustin" | "propia" | null;
+  perfil?: import("./generar").Perfil | null;
+  planPropio?: Plan | null;
 };
