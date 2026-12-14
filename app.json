@@ -19,7 +19,11 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "name": "Remate",
+      "shortName": "Remate",
+      "themeColor": "#FF5A1F",
+      "backgroundColor": "#0E0E10"
     },
     "plugins": [
       "expo-audio",
@@ -32,6 +36,9 @@
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#0E0E10"
+    },
+    "experiments": {
+      "baseUrl": "/mi-rutina"
     }
   }
 }
