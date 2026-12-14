@@ -154,7 +154,19 @@ export default function Bienvenida() {
                 <TextInput value={p.pesoCorporal ? String(p.pesoCorporal) : ""} onChangeText={(v) => set({ pesoCorporal: parseInt(v.replace(/\D/g, ""), 10) || undefined })} keyboardType="number-pad" placeholder="Ej.: 78" placeholderTextColor={C.soft} style={s.input} maxLength={3} />
               </View>
             </View>
-            <Text style={s.aviso}>Es una estimación prudente: arrancá con eso y, si te sobra mucho o te cuesta, ajustalo con los botones − / +. Si no querés completar, seguí igual y arrancás eligiendo vos el peso.</Text>
+            <Text style={s.lbl}>¿Ya entrenás? (opcional)</Text>
+            <Text style={s.opD}>Si sabés con cuánto peso hacés unas 10 repeticiones, ponelo: el cálculo sale mucho más preciso.</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {([["sentadilla", "Sentadilla con barra"], ["banca", "Press de banca"], ["jalon", "Jalón al pecho"]] as const).map(([k, t]) => (
+                <View key={k} style={{ flex: 1 }}>
+                  <Text style={[s.opD, { minHeight: 34 }]}>{t}</Text>
+                  <TextInput value={p.refs?.[k] ? String(p.refs[k]) : ""} keyboardType="number-pad" placeholder="kg" placeholderTextColor={C.soft} maxLength={3}
+                    onChangeText={(v) => set({ refs: { ...(p.refs || {}), [k]: parseInt(v.replace(/\D/g, ""), 10) || undefined } })}
+                    style={[s.input, { marginTop: 4, paddingVertical: 10 }]} accessibilityLabel={t + " en kilos"} />
+                </View>
+              ))}
+            </View>
+            <Text style={s.aviso}>Es una estimación prudente. La primera vez que hagas cada ejercicio, después de la primera serie te preguntamos cuántas repeticiones más podías hacer y lo ajustamos al toque. Si no querés completar nada, seguí igual.</Text>
             <Boton onPress={() => setPaso(8)}>Seguir</Boton>
           </View>
         ) : null}

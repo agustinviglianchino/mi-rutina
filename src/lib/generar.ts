@@ -12,6 +12,7 @@ export type Perfil = {
   deporte?: Deporte; nivelDeporte?: NivelDeporte; temporada?: Temporada;
   extras?: Objetivo[]; // objetivos adicionales al principal
   sexo?: "hombre" | "mujer" | "otro"; edad?: number; pesoCorporal?: number;
+  refs?: { sentadilla?: number; banca?: number; jalon?: number }; // kg que mueve hoy para ~10 reps
 };
 const tiene = (p: Perfil, o: Objetivo) => p.objetivo === o || !!p.extras?.includes(o);
 

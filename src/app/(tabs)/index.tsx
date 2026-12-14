@@ -107,6 +107,7 @@ export default function Hoy() {
         {dia.ejercicios.map((e, n) => (
           <EjercicioCard key={dia.id + e.id} e={e} n={n + 1} hechas={ses.hechas[e.id] || []} historial={app.datos.pesos[e.id] || []}
             onPeso={(kg) => app.ponerPeso(e.id, kg)}
+            carga={cargaDe(e)}
             sug={e.conPeso ? sugerir(app.datos.pesos[e.id] || [], { carga: cargaDe(e), inicioKg: e.inicioKg, lento, molestias: huboMolestias, descarga: sem === plan.semanas }) : null}
             onSerie={(i, kg) => {
               const marcar = !(ses.hechas[e.id] || [])[i];

@@ -2,20 +2,26 @@ import React, { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { corta, hoyISO } from "../lib/fechas";
 import { C, F } from "../lib/tema";
-import type { Sugerencia } from "../lib/progresion";
+import { CALIBRA, calibrar, type Sugerencia } from "../lib/progresion";
+import { Demo } from "./Demo";
 import type { Ejercicio } from "../lib/tipos";
 import { Etiqueta, Tarjeta, toque } from "./ui";
 
 type P = {
   e: Ejercicio; n: number; hechas: boolean[]; historial: { fecha: string; kg: number }[];
-  onSerie: (i: number, kg: number | null) => void; onPeso: (kg: number) => void; sug?: Sugerencia;
+  onSerie: (i: number, kg: number | null) => void; onPeso: (kg: number) => void; sug?: Sugerencia; carga?: string;
 };
 
-export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso, sug }: P) {
+const nOkInicial = (h: boolean[]) => h.filter(Boolean).length;
+
+export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso, sug, carga }: P) {
   const deHoy = historial.find((x) => x.fecha === hoyISO());
   const anterior = [...historial].reverse().find((x) => x.fecha !== hoyISO());
   const [kg, setKg] = useState<string>(deHoy ? String(deHoy.kg) : sug ? String(sug.kg) : anterior ? String(anterior.kg) : "");
   const [abierto, setAbierto] = useState(false);
+  const [calibrado, setCalibrado] = useState<string | null>(null);
+  // Calibración: la primera vez que hace el ejercicio, después de la primera serie.
+  const pedirCalibra = e.conPeso && !anterior && nOkInicial(hechas) === 1 && calibrado === null;
   const nOk = hechas.filter(Boolean).length;
   const listo = nOk === e.series;
   const num = () => { const v = parseFloat(kg.replace(",", ".")); return isNaN(v) ? null : v; };
@@ -65,15 +71,38 @@ export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso, sug }:
         <Text style={s.desc}>⏱ {e.descanso >= 90 ? "1:" + String(e.descanso - 60).padStart(2, "0") : e.descanso + " s"}</Text>
       </View>
 
+      {pedirCalibra ? (
+        <View style={s.cal}>
+          <Text style={s.calT}>¿Cuántas repeticiones más podías hacer con {kg || "ese"} kg?</Text>
+          <View style={s.calRow}>
+            {CALIBRA.map((c) => (
+              <Pressable key={c.t} style={s.calB} accessibilityRole="button" onPress={() => {
+                toque();
+                const v = num();
+                if (v !== null) {
+                  const nuevo = calibrar(v, c.f, carga);
+                  if (nuevo !== v) { setKg(String(nuevo)); onPeso(nuevo); }
+                  setCalibrado(c.f === 1 ? `Perfecto: seguí con ${v} kg.` : `Ajustado a ${nuevo} kg para las próximas series.`);
+                } else setCalibrado("");
+              }}>
+                <Text style={s.calBT}>{c.t}</Text><Text style={s.calBD}>{c.d}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {calibrado ? <Text style={[s.sug, { color: C.ok }]}>✓ {calibrado}</Text> : null}
+
       <Pressable onPress={() => setAbierto(!abierto)} style={s.comoBtn} accessibilityRole="button">
         <Text style={s.comoBtnT}>{abierto ? "▾" : "▸"} Cómo se hace</Text>
       </Pressable>
       {abierto ? (
         <View>
+          <Demo id={e.id} />
           <Text style={s.como}>{e.como}</Text>
           <Pressable style={s.yt} accessibilityRole="link"
             onPress={() => Linking.openURL("https://www.youtube.com/results?search_query=" + encodeURIComponent(e.video + " técnica correcta"))}>
-            <Text style={s.ytT}>▶  Ver videos de cómo se hace</Text>
+            <Text style={s.ytT}>▶  Ver video completo en YouTube</Text>
           </Pressable>
         </View>
       ) : null}
@@ -94,6 +123,12 @@ const s = StyleSheet.create({
   kgU: { color: C.soft, fontFamily: F.medio, fontSize: 13, marginLeft: 4 },
   ult: { flex: 1, color: C.soft, fontFamily: F.texto, fontSize: 12, lineHeight: 16, marginLeft: 4 },
   sug: { fontFamily: F.medio, fontSize: 13, marginTop: 8, lineHeight: 18 },
+  cal: { backgroundColor: C.accSoft, borderRadius: 14, padding: 12, marginTop: 12 },
+  calT: { color: C.ink, fontFamily: F.fuerte, fontSize: 14 },
+  calRow: { flexDirection: "row", gap: 6, marginTop: 10 },
+  calB: { flex: 1, backgroundColor: C.bg, borderRadius: 10, paddingVertical: 8, alignItems: "center", minHeight: 52, justifyContent: "center" },
+  calBT: { color: C.ink, fontFamily: F.titulo, fontSize: 20 },
+  calBD: { color: C.soft, fontFamily: F.medio, fontSize: 10 },
   series: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
   serie: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: C.line, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
   serieOk: { backgroundColor: C.ok, borderColor: C.ok },

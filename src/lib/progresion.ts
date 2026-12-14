@@ -16,15 +16,24 @@ const subida = (kg: number, carga?: string) =>
 
 /** Peso para empezar según el perfil. null si no hay datos suficientes. */
 export function kgInicial(e: Ej, p: Perfil, reps: string): number | null {
-  if (!e.conPeso || !e.ratio || !p.pesoCorporal) return null;
-  let kg = e.ratio * p.pesoCorporal;
-  kg *= p.nivel === 1 ? 0.6 : p.nivel === 2 ? 1 : 1.25;
-  if (p.sexo === "mujer") kg *= e.superior ? 0.55 : 0.7;
-  if (p.edad && p.edad >= 60) kg *= 0.75; else if (p.edad && p.edad >= 50) kg *= 0.85;
+  if (!e.conPeso || !e.ratio) return null;
+  // Si contó cuánto levanta hoy, usamos eso: es mucho más preciso que el peso corporal.
+  const empuje = /empuje|triceps/.test(e.patron);
+  const ref = !e.superior ? (p.refs?.sentadilla ? p.refs.sentadilla / 0.8 : null)
+    : empuje ? (p.refs?.banca ? p.refs.banca / 0.6 : null) : (p.refs?.jalon ? p.refs.jalon / 0.6 : null);
+  let kg: number;
+  if (ref) kg = e.ratio * ref * 0.9;
+  else {
+    if (!p.pesoCorporal) return null;
+    kg = e.ratio * p.pesoCorporal;
+    kg *= p.nivel === 1 ? 0.6 : p.nivel === 2 ? 1 : 1.25;
+    if (p.sexo === "mujer") kg *= e.superior ? 0.55 : 0.7;
+    if (p.edad && p.edad >= 60) kg *= 0.75; else if (p.edad && p.edad >= 50) kg *= 0.85;
+  }
   if (p.objetivo === "lesion") kg *= 0.6;
   const r = parseInt(reps, 10);
   if (r && r <= 6) kg *= 1.12; else if (r && r >= 12) kg *= 0.88;
-  if (e.id === "lanzamiento") return Math.min(6, Math.max(3, Math.round(p.pesoCorporal * 0.05)));
+  if (e.id === "lanzamiento") return Math.min(6, Math.max(3, Math.round((p.pesoCorporal || 70) * 0.05)));
   return redondear(kg, e.carga);
 }
 
@@ -48,4 +57,19 @@ export function sugerir(
     return { kg: u.kg + subida(u.kg, opts.carga), motivo: "Completaste todo la vez pasada: subí 💪", tipo: "sube" };
   }
   return { kg: u.kg, motivo: "Mismo peso que la vez pasada", tipo: "igual" };
+}
+
+/** Calibración en la primera serie: cuántas repeticiones más podía hacer. */
+export const CALIBRA = [
+  { t: "0–1", d: "muy pesado", f: 0.9 },
+  { t: "2–3", d: "justo", f: 1 },
+  { t: "4–5", d: "liviano", f: 1.08 },
+  { t: "6+", d: "muy liviano", f: 1.18 },
+];
+export function calibrar(kg: number, f: number, carga?: string): number {
+  if (f === 1) return kg;
+  const n = redondear(kg * f, carga as Carga);
+  // que siempre se mueva al menos un escalón
+  if (n === kg) return Math.max(0, kg + (f > 1 ? 1 : -1) * (carga === "maquina" ? 5 : carga === "rusa" ? 4 : carga === "mancuerna" ? (kg < 10 ? 1 : 2) : 2.5));
+  return n;
 }
