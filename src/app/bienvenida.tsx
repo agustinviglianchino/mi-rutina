@@ -50,7 +50,7 @@ export default function Bienvenida() {
 
         {paso === 0 ? (
           <View>
-            <View style={s.logo}><Text style={s.logoT}>R</Text></View>
+            <View style={s.logo}><Text style={s.logoT}>P</Text></View>
             <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
             <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
             <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>

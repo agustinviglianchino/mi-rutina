@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Remate",
-    "slug": "remate",
+    "name": "Plena",
+    "slug": "plena",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "com.agustinviglianchino.remate",
+      "bundleIdentifier": "com.agustinviglianchino.plena",
       "supportsTablet": false
     },
     "android": {
-      "package": "com.agustinviglianchino.remate",
+      "package": "com.agustinviglianchino.plena",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FF5A1F"
@@ -20,8 +20,8 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "name": "Remate",
-      "shortName": "Remate",
+      "name": "Plena",
+      "shortName": "Plena",
       "themeColor": "#FF5A1F",
       "backgroundColor": "#0E0E10"
     },
@@ -30,7 +30,7 @@
       "expo-font",
       "expo-router"
     ],
-    "scheme": "remate",
+    "scheme": "plena",
     "backgroundColor": "#0E0E10",
     "splash": {
       "image": "./assets/splash-icon.png",

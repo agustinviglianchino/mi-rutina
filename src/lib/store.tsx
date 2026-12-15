@@ -146,11 +146,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }), []);
   const editarComida = useCallback((fn: (c: Comida) => Comida) => setDatos((d) => ({ ...d, comida: fn(d.comida || COMIDA_VACIA) })), []);
   const rearmar = useCallback(() => setDatos((d) => ({ ...d, fuente: null, sesion: null })), []);
-  const exportar = useCallback(() => JSON.stringify({ app: "remate", version: 1, fecha: hoyISO(), datos }), [datos]);
+  const exportar = useCallback(() => JSON.stringify({ app: "plena", version: 1, fecha: hoyISO(), datos }), [datos]);
   const importar = useCallback((txt: string) => {
     try {
       const j = JSON.parse(txt);
-      if (j?.app !== "remate" || !j.datos || !Array.isArray(j.datos.registro)) return false;
+      if ((j?.app !== "remate" && j?.app !== "plena") || !j.datos || !Array.isArray(j.datos.registro)) return false;
       setDatos({ ...VACIO, ...j.datos });
       return true;
     } catch { return false; }

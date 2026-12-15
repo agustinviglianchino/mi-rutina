@@ -18,16 +18,16 @@ export default function PlanPantalla() {
     const txt = app.exportar();
     if (Platform.OS === "web") {
       const b = new Blob([txt], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "remate-copia-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "plena-copia-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
       setMsg("Copia descargada. Guardala en tu celu o mandátela por mail.");
     } else {
-      await Share.share({ message: txt, title: "Copia de Remate" }).catch(() => {});
+      await Share.share({ message: txt, title: "Copia de Plena" }).catch(() => {});
     }
   };
   const restaurar = () => {
     if (Platform.OS === "web") {
       const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
-      i.onchange = async () => { const f = i.files?.[0]; if (!f) return; setMsg(app.importar(await f.text()) ? "¡Listo! Tus datos volvieron." : "Ese archivo no es una copia de Remate."); };
+      i.onchange = async () => { const f = i.files?.[0]; if (!f) return; setMsg(app.importar(await f.text()) ? "¡Listo! Tus datos volvieron." : "Ese archivo no es una copia de Plena."); };
       i.click();
     } else setPegar("");
   };
@@ -88,7 +88,7 @@ export default function PlanPantalla() {
           <Tarjeta>
             <Text style={s.p}>Pegá acá el texto de tu copia:</Text>
             <TextInput value={pegar} onChangeText={setPegar} multiline style={s.pegar} placeholderTextColor={C.soft} />
-            <Boton onPress={() => { setMsg(app.importar(pegar) ? "¡Listo! Tus datos volvieron." : "Ese texto no es una copia de Remate."); setPegar(null); }}>Restaurar</Boton>
+            <Boton onPress={() => { setMsg(app.importar(pegar) ? "¡Listo! Tus datos volvieron." : "Ese texto no es una copia de Plena."); setPegar(null); }}>Restaurar</Boton>
           </Tarjeta>
         ) : null}
         {msg ? <Text style={[s.p, { color: C.ok, marginTop: 10 }]}>{msg}</Text> : null}
