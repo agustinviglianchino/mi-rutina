@@ -56,70 +56,116 @@ export function calcular(p: PerfilComida): Calculo {
 // ---------- Porciones con la mano ----------
 // Palma ≈ 25 g de proteína · Mano ahuecada ≈ 25 g de carbohidratos · Pulgar ≈ 10 g de grasa · Puño de verduras.
 export type Porcion = { p: number; c: number; g: number; v: number };
-const medio = (x: number) => Math.max(0, Math.round(x * 2) / 2);
 
-export type Slot = { id: string; nombre: string; tipo: "desayuno" | "principal" | "colacion"; peso: number };
+// peso: parte de las calorías, carbohidratos y grasas · pp: parte de la proteína (más en almuerzo y cena).
+export type Slot = { id: string; nombre: string; tipo: "desayuno" | "principal" | "colacion"; peso: number; pp: number };
 export function slots(n: 3 | 4 | 5): Slot[] {
   if (n === 3) return [
-    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.25 }, { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.4 }, { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.35 }];
+    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.25, pp: 0.22 }, { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.4, pp: 0.39 },
+    { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.35, pp: 0.39 }];
   if (n === 4) return [
-    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.25 }, { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.3 },
-    { id: "mer", nombre: "Merienda", tipo: "desayuno", peso: 0.15 }, { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.3 }];
+    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.25, pp: 0.18 }, { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.3, pp: 0.35 },
+    { id: "mer", nombre: "Merienda", tipo: "desayuno", peso: 0.15, pp: 0.12 }, { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.3, pp: 0.35 }];
   return [
-    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.2 }, { id: "col", nombre: "Colación", tipo: "colacion", peso: 0.1 },
-    { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.3 }, { id: "mer", nombre: "Merienda", tipo: "desayuno", peso: 0.15 },
-    { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.25 }];
+    { id: "des", nombre: "Desayuno", tipo: "desayuno", peso: 0.2, pp: 0.16 }, { id: "col", nombre: "Colación", tipo: "colacion", peso: 0.1, pp: 0.08 },
+    { id: "alm", nombre: "Almuerzo", tipo: "principal", peso: 0.3, pp: 0.33 }, { id: "mer", nombre: "Merienda", tipo: "desayuno", peso: 0.15, pp: 0.1 },
+    { id: "cen", nombre: "Cena", tipo: "principal", peso: 0.25, pp: 0.33 }];
 }
-export function porcionDia(c: Calculo): Porcion { return { p: c.prot / 25, c: c.carbo / 25, g: c.grasa / 10, v: 0 }; }
+export function porcionDia(c: Calculo): Porcion { return { p: c.prot, c: c.carbo, g: c.grasa, v: 0 }; }
+/** Gramos de proteína, carbohidratos y grasa para una comida. */
 export function porcionComida(c: Calculo, s: Slot): Porcion {
-  const d = porcionDia(c);
-  return { p: Math.max(0.5, medio(d.p * s.peso)), c: medio(d.c * s.peso), g: Math.max(0.5, medio(d.g * s.peso)), v: s.tipo === "principal" ? 2 : 0 };
+  return { p: c.prot * s.pp, c: c.carbo * s.peso, g: c.grasa * s.peso, v: s.tipo === "principal" ? 1 : 0 };
 }
 export const fmt = (x: number) => {
-  const e = Math.floor(x), m = x - e >= 0.5;
-  return e === 0 && m ? "½" : String(e) + (m ? "½" : "");
+  const e = Math.floor(x + 1e-9), r = x - e;
+  const fr = r >= 0.625 ? "¾" : r >= 0.375 ? "½" : r >= 0.125 ? "¼" : "";
+  return e === 0 ? fr || "0" : String(e) + fr;
 };
-const plural = (x: number, s: string, pl: string) => (x > 1 ? pl : s);
+
+// ---------- Alimentos, con cuánto aporta cada uno ----------
+// u: "g" y "ml" → valores cada 100 g/ml. "u" (unidad), "cda" (cucharada sopera) y "palta" → valores por unidad.
+type Ali = {
+  n: string; u: "g" | "ml" | "u" | "cda" | "palta"; P: number; C: number; G: number;
+  uno?: string; varios?: string; paso?: number; max?: number; tags?: Tag[]; lact?: boolean; crudo?: number;
+};
+export const ALI: Record<string, Ali> = {
+  // proteínas
+  huevo: { n: "huevo", u: "u", uno: "huevo", varios: "huevos", P: 6, C: 0.5, G: 5, paso: 1, max: 4, tags: ["huevo"] },
+  yogur: { n: "yogur griego o natural", u: "g", P: 8, C: 5, G: 3, paso: 10, max: 300, tags: ["lacteo"], lact: true },
+  leche: { n: "leche descremada", u: "ml", P: 3.2, C: 4.8, G: 0.5, paso: 50, max: 400, tags: ["lacteo"], lact: true },
+  quesoblanco: { n: "queso blanco descremado", u: "cda", P: 2, C: 0.6, G: 0.5, paso: 1, max: 8, tags: ["lacteo"], lact: true },
+  quesofresco: { n: "queso fresco", u: "g", P: 20, C: 1, G: 22, paso: 10, max: 80, tags: ["lacteo"], lact: true },
+  pollo: { n: "pollo sin piel (cocido)", u: "g", P: 30, C: 0, G: 4, paso: 10, max: 300, tags: ["pollo"] },
+  bife: { n: "carne magra (cocida)", u: "g", P: 28, C: 0, G: 8, paso: 10, max: 300, tags: ["carne"] },
+  picada: { n: "carne picada magra (cocida)", u: "g", P: 26, C: 0, G: 10, paso: 10, max: 300, tags: ["carne"] },
+  milanesa: { n: "milanesa al horno (carne o pollo)", u: "g", P: 22, C: 12, G: 8, paso: 10, max: 300, tags: ["carne", "huevo", "gluten"] },
+  cerdo: { n: "lomo de cerdo (cocido)", u: "g", P: 27, C: 0, G: 6, paso: 10, max: 300, tags: ["cerdo"] },
+  atun: { n: "atún al natural escurrido (1 lata ≈ 120 g)", u: "g", P: 25, C: 0, G: 1, paso: 10, max: 250, tags: ["pescado"] },
+  merluza: { n: "merluza (cocida)", u: "g", P: 20, C: 0, G: 2, paso: 10, max: 350, tags: ["pescado"] },
+  tofu: { n: "tofu", u: "g", P: 12, C: 2, G: 7, paso: 10, max: 300 },
+  lentejas: { n: "lentejas (cocidas)", u: "g", P: 9, C: 20, G: 0.5, paso: 10, max: 300, tags: ["legumbres"], crudo: 2.5 },
+  garbanzos: { n: "garbanzos (cocidos)", u: "g", P: 9, C: 27, G: 2.6, paso: 10, max: 250, tags: ["legumbres"], crudo: 2.3 },
+  porotos: { n: "porotos negros (cocidos)", u: "g", P: 9, C: 24, G: 0.5, paso: 10, max: 250, tags: ["legumbres"], crudo: 2.3 },
+  hummus: { n: "hummus", u: "cda", P: 1.2, C: 2, G: 1.5, paso: 1, max: 6, tags: ["legumbres"] },
+  soja: { n: "bebida o yogur de soja", u: "ml", P: 3.3, C: 3, G: 1.8, paso: 50, max: 400 },
+  // carbohidratos
+  arroz: { n: "arroz (cocido)", u: "g", P: 2.7, C: 28, G: 0.3, paso: 10, max: 400, crudo: 2.7 },
+  fideos: { n: "fideos (cocidos)", u: "g", P: 5, C: 30, G: 1, paso: 10, max: 400, tags: ["gluten"], crudo: 2.2 },
+  papa: { n: "papa (hervida o al horno)", u: "g", P: 2, C: 17, G: 0.1, paso: 10, max: 500 },
+  pure: { n: "puré de papa", u: "g", P: 2, C: 15, G: 0.5, paso: 10, max: 450 },
+  batata: { n: "batata al horno", u: "g", P: 1.6, C: 20, G: 0.1, paso: 10, max: 450 },
+  choclo: { n: "choclo en granos", u: "g", P: 3, C: 19, G: 1.2, paso: 10, max: 300 },
+  pan: { n: "pan integral", u: "u", uno: "rebanada de pan integral", varios: "rebanadas de pan integral", P: 3, C: 12, G: 1, paso: 1, max: 5, tags: ["gluten"] },
+  avena: { n: "avena", u: "cda", P: 1.3, C: 6, G: 0.7, paso: 1, max: 8, tags: ["gluten"] },
+  fruta: { n: "fruta", u: "u", uno: "fruta (banana, manzana, naranja)", varios: "frutas (banana, manzana, naranja)", P: 0.5, C: 20, G: 0.2, paso: 1, max: 3 },
+  galletas: { n: "galletas de arroz", u: "u", uno: "galleta de arroz", varios: "galletas de arroz", P: 0.7, C: 7, G: 0.3, paso: 1, max: 6 },
+  copos: { n: "copos de maíz sin azúcar", u: "g", P: 7, C: 84, G: 1, paso: 5, max: 60 },
+  tarta: { n: "masa de tarta", u: "u", uno: "porción de masa (⅙ de tapa)", varios: "porciones de masa (⅙ de tapa cada una)", P: 3, C: 20, G: 7, paso: 1, max: 2, tags: ["gluten"] },
+  // grasas
+  aceite: { n: "aceite de oliva", u: "cda", P: 0, C: 0, G: 13.5, paso: 0.5, max: 3 },
+  palta: { n: "palta", u: "palta", P: 3, C: 3, G: 22, paso: 0.25, max: 1 },
+  nueces: { n: "nueces o almendras", u: "g", P: 18, C: 10, G: 55, paso: 5, max: 40, tags: ["frutos_secos"] },
+  mani: { n: "pasta de maní", u: "cda", P: 4, C: 3, G: 8, paso: 0.5, max: 3, tags: ["frutos_secos"] },
+  semillas: { n: "semillas (chía, lino o girasol)", u: "cda", P: 2, C: 2, G: 4, paso: 0.5, max: 3 },
+  aceitunas: { n: "aceitunas", u: "u", uno: "aceituna", varios: "aceitunas", P: 0.1, C: 0.2, G: 0.6, paso: 1, max: 12 },
+};
 
 // ---------- Biblioteca de comidas ----------
-type Parte = { t: string; tags?: Tag[] };
-export type Plato = { id: string; nombre: string; tipo: Slot["tipo"]; p: Parte; c: Parte; g: Parte; v?: string };
-const P = (t: string, ...tags: Tag[]): Parte => ({ t, tags });
-
+export type Plato = { id: string; nombre: string; tipo: Slot["tipo"]; p: string[]; c: string[]; g: string[]; v?: string };
 export const PLATOS: Plato[] = [
   // Desayunos y meriendas
-  { id: "tostadas-huevo", nombre: "Tostadas con huevo revuelto", tipo: "desayuno", p: P("huevo revuelto (2 huevos por palma)", "huevo"), c: P("pan integral", "gluten"), g: P("palta") },
-  { id: "yogur-avena", nombre: "Yogur con avena y fruta", tipo: "desayuno", p: P("yogur natural o griego", "lacteo"), c: P("avena y fruta", "gluten"), g: P("nueces o almendras", "frutos_secos") },
-  { id: "cafe-queso", nombre: "Café con leche y tostadas con queso", tipo: "desayuno", p: P("queso blanco (más la leche del café)", "lacteo"), c: P("pan con un poco de mermelada", "gluten"), g: P("semillas de girasol o chía") },
-  { id: "licuado", nombre: "Licuado de banana", tipo: "desayuno", p: P("leche y yogur", "lacteo"), c: P("banana y avena", "gluten"), g: P("pasta de maní", "frutos_secos") },
-  { id: "omelette-fruta", nombre: "Omelette con fruta", tipo: "desayuno", p: P("huevos", "huevo"), c: P("fruta y galletas de arroz"), g: P("palta") },
-  { id: "tofu-tostadas", nombre: "Tostadas con tofu revuelto", tipo: "desayuno", p: P("tofu revuelto"), c: P("pan integral", "gluten"), g: P("palta") },
-  { id: "bowl-soja", nombre: "Bowl de yogur de soja", tipo: "desayuno", p: P("yogur o bebida de soja"), c: P("fruta y copos de maíz"), g: P("semillas de chía") },
-  { id: "arepa-queso", nombre: "Galletas de arroz con queso y tomate", tipo: "desayuno", p: P("queso fresco", "lacteo"), c: P("galletas de arroz y fruta"), g: P("aceite de oliva") },
-  { id: "hummus-tostadas", nombre: "Tostadas con hummus y tomate", tipo: "desayuno", p: P("hummus de garbanzo", "legumbres"), c: P("pan integral y fruta", "gluten"), g: P("semillas de girasol") },
+  { id: "tostadas-huevo", nombre: "Tostadas con huevo revuelto", tipo: "desayuno", p: ["huevo"], c: ["pan"], g: ["palta"] },
+  { id: "yogur-avena", nombre: "Yogur con avena y fruta", tipo: "desayuno", p: ["yogur"], c: ["avena", "fruta"], g: ["nueces"] },
+  { id: "cafe-queso", nombre: "Café con leche y tostadas con queso blanco", tipo: "desayuno", p: ["leche", "quesoblanco"], c: ["pan"], g: ["semillas"] },
+  { id: "licuado", nombre: "Licuado de banana", tipo: "desayuno", p: ["leche", "yogur"], c: ["fruta", "avena"], g: ["mani"] },
+  { id: "omelette-fruta", nombre: "Omelette con fruta", tipo: "desayuno", p: ["huevo"], c: ["fruta", "galletas"], g: ["palta"] },
+  { id: "tofu-tostadas", nombre: "Tostadas con tofu revuelto", tipo: "desayuno", p: ["tofu"], c: ["pan"], g: ["palta"] },
+  { id: "bowl-soja", nombre: "Bowl de yogur de soja con fruta", tipo: "desayuno", p: ["soja"], c: ["fruta", "copos"], g: ["semillas"] },
+  { id: "galletas-queso", nombre: "Galletas de arroz con queso y tomate", tipo: "desayuno", p: ["quesofresco", "huevo"], c: ["galletas", "fruta"], g: ["palta"] },
+  { id: "hummus-tostadas", nombre: "Tostadas con hummus y tomate", tipo: "desayuno", p: ["hummus", "soja"], c: ["pan"], g: ["semillas"] },
   // Almuerzos y cenas
-  { id: "pollo-arroz", nombre: "Pollo a la plancha con arroz", tipo: "principal", p: P("pollo", "pollo"), c: P("arroz"), g: P("aceite de oliva"), v: "ensalada de lechuga, tomate y zanahoria" },
-  { id: "milanesa-pure", nombre: "Milanesa al horno con puré", tipo: "principal", p: P("milanesa de carne o pollo al horno", "carne", "huevo"), c: P("puré de papa (el pan rallado ya suma)", "gluten"), g: P("aceite"), v: "ensalada de tomate y cebolla" },
-  { id: "bife-papas", nombre: "Bife con papas al horno", tipo: "principal", p: P("bife de carne magra", "carne"), c: P("papas al horno"), g: P("aceite de oliva"), v: "ensalada verde" },
-  { id: "fideos-atun", nombre: "Fideos con atún y tomate", tipo: "principal", p: P("atún al natural", "pescado"), c: P("fideos", "gluten"), g: P("aceite de oliva"), v: "salsa de tomate con zapallitos" },
-  { id: "merluza-calabaza", nombre: "Merluza al horno con calabaza", tipo: "principal", p: P("merluza", "pescado"), c: P("calabaza y arroz"), g: P("aceite de oliva"), v: "chauchas o brócoli" },
-  { id: "tarta-verdura", nombre: "Tarta de verdura", tipo: "principal", p: P("huevo y queso", "huevo", "lacteo"), c: P("masa de tarta", "gluten"), g: P("aceite"), v: "acelga o espinaca, y ensalada" },
-  { id: "guiso-lentejas", nombre: "Guiso de lentejas", tipo: "principal", p: P("lentejas", "legumbres"), c: P("arroz o papa"), g: P("aceite"), v: "zanahoria, cebolla y morrón" },
-  { id: "wok-tofu", nombre: "Wok de tofu y verduras", tipo: "principal", p: P("tofu"), c: P("arroz"), g: P("aceite"), v: "morrón, cebolla, zanahoria y brócoli" },
-  { id: "hamb-garbanzo", nombre: "Hamburguesas de garbanzo con batata", tipo: "principal", p: P("garbanzos", "legumbres"), c: P("batata al horno"), g: P("aceite de oliva"), v: "ensalada de hojas" },
-  { id: "cerdo-batata", nombre: "Lomo de cerdo con batata", tipo: "principal", p: P("lomo de cerdo", "cerdo"), c: P("batata al horno"), g: P("aceite de oliva"), v: "ensalada de repollo y zanahoria" },
-  { id: "pollo-horno", nombre: "Pollo al horno con vegetales", tipo: "principal", p: P("pollo sin piel", "pollo"), c: P("papa y batata"), g: P("aceite de oliva"), v: "zapallo, cebolla y morrón al horno" },
-  { id: "omelette-verdura", nombre: "Omelette de verduras con papa", tipo: "principal", p: P("huevos y queso", "huevo", "lacteo"), c: P("papa hervida"), g: P("aceite"), v: "espinaca, tomate y cebolla" },
-  { id: "ensalada-completa", nombre: "Ensalada completa con huevo y garbanzos", tipo: "principal", p: P("huevo duro y garbanzos", "huevo", "legumbres"), c: P("arroz o choclo"), g: P("aceite de oliva y semillas"), v: "lechuga, tomate, zanahoria y pepino" },
-  { id: "fideos-pollo", nombre: "Fideos con pollo y verduras", tipo: "principal", p: P("pollo", "pollo"), c: P("fideos", "gluten"), g: P("aceite de oliva"), v: "zapallitos y morrón salteados" },
-  { id: "carne-arroz", nombre: "Carne picada magra con arroz", tipo: "principal", p: P("carne picada magra", "carne"), c: P("arroz"), g: P("aceite"), v: "salsa de tomate y ensalada" },
-  { id: "porotos-arroz", nombre: "Porotos con arroz y verduras", tipo: "principal", p: P("porotos negros", "legumbres"), c: P("arroz"), g: P("palta"), v: "tomate, cebolla y morrón" },
+  { id: "pollo-arroz", nombre: "Pollo a la plancha con arroz", tipo: "principal", p: ["pollo"], c: ["arroz"], g: ["aceite"], v: "ensalada de lechuga, tomate y zanahoria" },
+  { id: "milanesa-pure", nombre: "Milanesa al horno con puré", tipo: "principal", p: ["milanesa"], c: ["pure"], g: ["aceite"], v: "ensalada de tomate y cebolla" },
+  { id: "bife-papas", nombre: "Bife con papas al horno", tipo: "principal", p: ["bife"], c: ["papa"], g: ["aceite"], v: "ensalada de hojas verdes y tomate" },
+  { id: "fideos-atun", nombre: "Fideos con atún y tomate", tipo: "principal", p: ["atun"], c: ["fideos"], g: ["aceite"], v: "salsa de tomate con zapallitos" },
+  { id: "merluza-arroz", nombre: "Merluza al horno con arroz y calabaza", tipo: "principal", p: ["merluza"], c: ["arroz"], g: ["aceite"], v: "calabaza, chauchas o brócoli" },
+  { id: "tarta-verdura", nombre: "Tarta de verdura con huevo y queso", tipo: "principal", p: ["huevo", "quesofresco"], c: ["tarta"], g: ["aceite"], v: "acelga o espinaca en el relleno, y ensalada de tomate" },
+  { id: "guiso-lentejas", nombre: "Guiso de lentejas", tipo: "principal", p: ["lentejas"], c: ["arroz"], g: ["aceite"], v: "zanahoria, cebolla y morrón" },
+  { id: "wok-tofu", nombre: "Wok de tofu y verduras con arroz", tipo: "principal", p: ["tofu"], c: ["arroz"], g: ["aceite"], v: "morrón, cebolla, zanahoria y brócoli" },
+  { id: "hamb-garbanzo", nombre: "Hamburguesas de garbanzo con batata", tipo: "principal", p: ["garbanzos"], c: ["batata"], g: ["aceite"], v: "ensalada de hojas" },
+  { id: "cerdo-batata", nombre: "Lomo de cerdo con batata", tipo: "principal", p: ["cerdo"], c: ["batata"], g: ["aceite"], v: "ensalada de repollo y zanahoria" },
+  { id: "pollo-horno", nombre: "Pollo al horno con papa y batata", tipo: "principal", p: ["pollo"], c: ["papa", "batata"], g: ["aceite"], v: "zapallo, cebolla y morrón al horno" },
+  { id: "omelette-verdura", nombre: "Omelette de verduras con papa", tipo: "principal", p: ["huevo", "quesofresco"], c: ["papa"], g: ["aceite"], v: "espinaca, tomate y cebolla" },
+  { id: "ensalada-completa", nombre: "Ensalada completa con huevo y garbanzos", tipo: "principal", p: ["huevo", "garbanzos"], c: ["choclo"], g: ["aceite"], v: "lechuga, tomate, zanahoria y pepino" },
+  { id: "fideos-pollo", nombre: "Fideos con pollo y verduras", tipo: "principal", p: ["pollo"], c: ["fideos"], g: ["aceite"], v: "zapallitos y morrón salteados" },
+  { id: "carne-arroz", nombre: "Carne picada magra con arroz", tipo: "principal", p: ["picada"], c: ["arroz"], g: ["aceite"], v: "salsa de tomate, ensalada de lechuga y zanahoria" },
+  { id: "porotos-arroz", nombre: "Porotos con arroz y verduras", tipo: "principal", p: ["porotos", "tofu"], c: ["arroz"], g: ["palta"], v: "tomate, cebolla y morrón" },
   // Colaciones
-  { id: "yogur-fruta", nombre: "Yogur con fruta", tipo: "colacion", p: P("yogur", "lacteo"), c: P("fruta"), g: P("semillas") },
-  { id: "frutos-fruta", nombre: "Fruta y frutos secos", tipo: "colacion", p: P("un vaso de leche o yogur", "lacteo"), c: P("fruta"), g: P("frutos secos", "frutos_secos") },
-  { id: "huevo-fruta", nombre: "Huevo duro y fruta", tipo: "colacion", p: P("huevo duro", "huevo"), c: P("fruta"), g: P("unas aceitunas") },
-  { id: "hummus", nombre: "Hummus con bastones de zanahoria", tipo: "colacion", p: P("hummus de garbanzo", "legumbres"), c: P("galletas de arroz"), g: P("aceite de oliva") },
-  { id: "soja-fruta", nombre: "Bebida de soja con fruta", tipo: "colacion", p: P("bebida o yogur de soja"), c: P("fruta"), g: P("semillas de chía") },
+  { id: "yogur-fruta", nombre: "Yogur con fruta", tipo: "colacion", p: ["yogur"], c: ["fruta"], g: ["semillas"] },
+  { id: "leche-fruta", nombre: "Leche con fruta y frutos secos", tipo: "colacion", p: ["leche"], c: ["fruta"], g: ["nueces"] },
+  { id: "huevo-fruta", nombre: "Huevo duro y fruta", tipo: "colacion", p: ["huevo"], c: ["fruta"], g: ["aceitunas"] },
+  { id: "hummus", nombre: "Hummus con galletas de arroz", tipo: "colacion", p: ["hummus", "soja"], c: ["galletas"], g: ["semillas"] },
+  { id: "soja-fruta", nombre: "Bebida de soja con fruta", tipo: "colacion", p: ["soja"], c: ["fruta"], g: ["semillas"] },
 ];
 
 const prohibidos = (p: PerfilComida): Set<Tag> => {
@@ -131,7 +177,7 @@ const prohibidos = (p: PerfilComida): Set<Tag> => {
 };
 export function opciones(p: PerfilComida, tipo: Slot["tipo"]): Plato[] {
   const no = prohibidos(p);
-  return PLATOS.filter((x) => x.tipo === tipo && ![x.p, x.c, x.g].some((pt) => pt.tags?.some((t) => no.has(t))));
+  return PLATOS.filter((x) => x.tipo === tipo && [...x.p, ...x.c, ...x.g].every((k) => !ALI[k].tags?.some((t) => no.has(t))));
 }
 
 /** El plato de un día y comida. Rota para no repetir, y "Cambiar" corre al siguiente. */
@@ -143,26 +189,70 @@ export function platoDe(p: PerfilComida, dia: number, s: Slot, elecciones: Recor
   return ops[i];
 }
 
-const lact = (p: PerfilComida, x: Parte) => (p.sinLactosa && x.tags?.includes("lacteo") ? x.t + " (deslactosado)" : x.t);
+export type Cant = { k: string; q: number };
+/** Cuánto de cada alimento para llegar a los gramos de la comida, descontando lo que ya aporta cada uno. */
+export function cantidades(pl: Plato, po: Porcion): Cant[] {
+  let P = po.p, Cc = po.c, G = po.g;
+  const out: Cant[] = [];
+  const poner = (keys: string[], macro: "P" | "C" | "G", objetivo: number) => {
+    for (const k of keys) {
+      const a = ALI[k], por = a.u === "g" || a.u === "ml" ? 100 : 1;
+      const meta = objetivo / keys.length;
+      if (meta <= 0 || a[macro] <= 0) continue;
+      let q = (meta / a[macro]) * por;
+      const paso = a.paso || 1;
+      q = Math.min(a.max ?? Infinity, Math.round(q / paso) * paso);
+      if (q < paso) q = macro === "G" && meta < (a.G * paso) / por / 3 ? 0 : paso;
+      if (!q) continue;
+      out.push({ k, q });
+      P -= (a.P * q) / por; Cc -= (a.C * q) / por; G -= (a.G * q) / por;
+    }
+  };
+  poner(pl.p, "P", P);
+  poner(pl.c, "C", Cc);
+  poner(pl.g, "G", G);
+  return out;
+}
+const nombre = (p: PerfilComida, a: Ali) => (p.sinLactosa && a.lact ? a.n + " deslactosada" : a.n).replace("deslactosada", a.n.startsWith("yogur") || a.n.startsWith("queso") ? "deslactosado" : "deslactosada");
+export function textoCant(p: PerfilComida, c: Cant): string {
+  const a = ALI[c.k], n = nombre(p, a);
+  if (a.u === "g") return `${c.q} g de ${n}`;
+  if (a.u === "ml") return `${c.q} ml de ${n}${c.q >= 200 ? ` (${fmt(c.q / 200)} ${c.q / 200 > 1 ? "vasos" : "vaso"})` : ""}`;
+  if (a.u === "cda") return `${fmt(c.q)} ${c.q > 1 ? "cucharadas" : "cucharada"} de ${n}`;
+  if (a.u === "palta") return `${fmt(c.q)} de palta`;
+  return `${fmt(c.q)} ${c.q > 1 ? a.varios : a.uno}`;
+}
 export function lineas(p: PerfilComida, pl: Plato, po: Porcion): string[] {
-  const l = [
-    `✋ ${fmt(po.p)} ${plural(po.p, "palma", "palmas")} de ${lact(p, pl.p)}`,
-    po.c > 0 ? `🤲 ${fmt(po.c)} ${plural(po.c, "puñado", "puñados")} de ${lact(p, pl.c)}` : null,
-    `👍 ${fmt(po.g)} ${plural(po.g, "pulgar", "pulgares")} de ${lact(p, pl.g)}`,
-    pl.v && po.v ? `✊ ${po.v} puños de verduras: ${pl.v}` : null,
-  ];
-  return l.filter(Boolean) as string[];
+  const l = cantidades(pl, po).map((c) => "• " + textoCant(p, c));
+  if (pl.v && po.v) l.push("• Verduras libres (medio plato): " + pl.v);
+  return l;
 }
 
-/** Lista del súper de la semana: qué comprar y cuántas veces aparece. */
-export function listaSuper(p: PerfilComida, elecciones: Record<string, number>): { grupo: string; items: string[] }[] {
-  const g: Record<string, Record<string, number>> = { "Proteínas": {}, "Carbohidratos": {}, "Grasas": {}, "Verduras": {} };
-  const sum = (k: string, t: string) => { const n = t.replace(/\s*\(.*?\)/g, "").trim(); g[k][n] = (g[k][n] || 0) + 1; };
+const VERDURAS = ["lechuga", "tomate", "zanahoria", "cebolla", "morrón", "zapallitos", "zapallo", "calabaza", "chauchas", "brócoli", "acelga", "espinaca", "repollo", "pepino", "hojas"];
+/** Lista del súper de la semana, con cantidades totales (en crudo cuando corresponde). */
+export function listaSuper(p: PerfilComida, elecciones: Record<string, number>, calc: Calculo): { grupo: string; items: string[] }[] {
+  const tot: Record<string, number> = {}, verduras = new Set<string>();
   for (let d = 0; d < 7; d++) for (const s of slots(p.comidas)) {
     const pl = platoDe(p, d, s, elecciones); if (!pl) continue;
-    sum("Proteínas", lact(p, pl.p)); sum("Carbohidratos", pl.c.t); sum("Grasas", pl.g.t); if (pl.v) sum("Verduras", pl.v);
+    for (const c of cantidades(pl, porcionComida(calc, s))) tot[c.k] = (tot[c.k] || 0) + c.q;
+    if (pl.v) VERDURAS.filter((x) => pl.v!.includes(x)).forEach((x) => verduras.add(x));
   }
-  return Object.entries(g).map(([grupo, o]) => ({ grupo, items: Object.entries(o).sort((a, b) => b[1] - a[1]).map(([t, n]) => (n > 1 ? `${t} (×${n})` : t)) })).filter((x) => x.items.length);
+  const grupo = (k: string) => (pl_g.has(k) ? "Grasas" : pl_c.has(k) ? "Carbohidratos" : "Proteínas");
+  const pl_c = new Set(PLATOS.flatMap((x) => x.c)), pl_g = new Set(PLATOS.flatMap((x) => x.g));
+  const g: Record<string, string[]> = { "Proteínas": [], "Carbohidratos": [], "Grasas": [] };
+  for (const [k, q] of Object.entries(tot)) {
+    const a = ALI[k], n = nombre(p, a).replace(/ \((cocid[oa]s?|hervida o al horno)\)/, "");
+    let t: string;
+    if (a.u === "g") { const w = a.crudo ? q / a.crudo : q; const r = Math.round(w / 50) * 50 || 50; t = `${n}: ${r >= 1000 ? String(r / 1000).replace(".", ",") + " kg" : r + " g"}${a.crudo ? " (en crudo)" : ""}`; }
+    else if (a.u === "ml") t = `${n}: ${String(Math.ceil(q / 500) / 2).replace(".", ",")} litros`;
+    else if (a.u === "cda") t = `${n}: ${Math.ceil(q)} ${Math.ceil(q) > 1 ? "cucharadas" : "cucharada"} en la semana`;
+    else if (a.u === "palta") t = `palta: ${Math.ceil(q)} unidades`;
+    else t = `${a.varios}: ${Math.ceil(q)}`;
+    g[grupo(k)].push(t);
+  }
+  const out = Object.entries(g).filter(([, v]) => v.length).map(([grupo, items]) => ({ grupo, items }));
+  if (verduras.size) out.push({ grupo: "Verduras", items: [...verduras] });
+  return out;
 }
 
 // ---------- Ajuste semanal ----------

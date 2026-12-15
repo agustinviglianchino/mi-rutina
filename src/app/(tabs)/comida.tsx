@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Seccion, Tarjeta } from "../../components/ui";
 import { corta, hoyISO } from "../../lib/fechas";
 import {
-  bloqueo, calcular, CONDICIONES, fmt, lineas, listaSuper, NO_COME, porcionComida, porcionDia, platoDe, slots, sugerirAjuste,
+  bloqueo, calcular, CONDICIONES, lineas, listaSuper, NO_COME, porcionComida, platoDe, slots, sugerirAjuste,
   type ObjComida, type PerfilComida, type Tag,
 } from "../../lib/nutricion";
 import { useApp } from "../../lib/store";
@@ -121,9 +121,8 @@ export default function ComidaPantalla() {
         <Boton tipo="borde" onPress={() => setEditando(true)}>Cambiar mis datos</Boton>
       </View>
     );
-    const d = porcionDia(calc);
     const sug = sugerirAjuste(p, comida.pesos, comida.ultimoAjuste);
-    const lista = verSuper ? listaSuper(p, comida.elecciones) : [];
+    const lista = verSuper ? listaSuper(p, comida.elecciones, calc) : [];
     return (
       <View>
         <Text style={s.h1}>Plan de comidas</Text>
@@ -142,14 +141,11 @@ export default function ComidaPantalla() {
           {p.ajuste ? <Text style={s.chipD}>Incluye un ajuste de {p.ajuste > 0 ? "+" : ""}{p.ajuste} kcal según tu progreso.</Text> : null}
         </Tarjeta>
 
-        <Seccion>Medí con tu mano</Seccion>
         <Tarjeta>
-          <Text style={s.p}>Sin balanza: en el día tenés que llegar a más o menos</Text>
-          <Text style={s.li}>✋ <Text style={s.b}>{fmt(Math.round(d.p * 2) / 2)} palmas</Text> de proteína (carne, pollo, pescado, huevo, tofu)</Text>
-          <Text style={s.li}>🤲 <Text style={s.b}>{fmt(Math.round(d.c * 2) / 2)} puñados</Text> de carbohidratos (arroz, papa, fideos, pan, fruta)</Text>
-          <Text style={s.li}>👍 <Text style={s.b}>{fmt(Math.round(d.g * 2) / 2)} pulgares</Text> de grasas (aceite, palta, frutos secos)</Text>
-          <Text style={s.li}>✊ <Text style={s.b}>4 puños o más</Text> de verduras</Text>
-          <Text style={s.chipD}>Palma: el tamaño y grosor de tu palma. Puñado: lo que entra en tu mano ahuecada. Pulgar: el tamaño de tu pulgar.</Text>
+          <Text style={s.t}>Cómo medir</Text>
+          <Text style={s.li}>• Los gramos de carne, pollo, pescado, arroz, fideos y legumbres son <Text style={s.b}>ya cocidos</Text>. Si no tenés balanza: un bife del tamaño de tu palma pesa unos 120 g, y una taza de arroz cocido unos 160 g.</Text>
+          <Text style={s.li}>• Cucharada = cucharada sopera al ras.</Text>
+          <Text style={s.li}>• Las verduras son libres: llená medio plato.</Text>
         </Tarjeta>
 
         <Seccion>Menú de ejemplo</Seccion>
@@ -175,7 +171,7 @@ export default function ComidaPantalla() {
         <Seccion>Alrededor del entrenamiento</Seccion>
         <Tarjeta>
           <Text style={s.li}><Text style={s.b}>Antes (1 a 2 horas):</Text> una comida normal con carbohidratos y algo de proteína. Si entrenás temprano, alcanza con una fruta o una tostada 30 minutos antes.</Text>
-          <Text style={s.li}><Text style={s.b}>Después (hasta 2 horas):</Text> una comida con 1 palma de proteína y carbohidratos. Puede ser la comida que te toca.</Text>
+          <Text style={s.li}><Text style={s.b}>Después (hasta 2 horas):</Text> una comida con unos 30 g de proteína (por ejemplo 120 g de pollo o 4 huevos) y carbohidratos. Puede ser la comida que te toca.</Text>
           <Text style={s.li}><Text style={s.b}>Durante:</Text> agua. Si pasás de una hora y media intensa, sumá una bebida deportiva o fruta.</Text>
         </Tarjeta>
 
