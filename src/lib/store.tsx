@@ -5,6 +5,7 @@ import { planGuardado, planRemoto } from "./plan";
 import { generarPlan, type Perfil } from "./generar";
 import { EJERCICIOS } from "../data/ejercicios";
 import { kgInicial } from "./progresion";
+import { COMIDA_VACIA, type Comida } from "./nutricion";
 import type { Datos, Plan, Sesion } from "./tipos";
 
 const K = "remate.datos.v1";
@@ -24,6 +25,8 @@ type Ctx = {
   guardarPlan: (p: Plan) => void;
   rearmar: () => void;
   aplicarTest: (refs: NonNullable<Perfil["refs"]>) => void;
+  comida: Comida;
+  editarComida: (fn: (c: Comida) => Comida) => void;
   exportar: () => string;
   importar: (txt: string) => boolean;
 };
@@ -141,6 +144,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }) }));
     return { ...d, perfil, planPropio: { ...d.planPropio, dias } };
   }), []);
+  const editarComida = useCallback((fn: (c: Comida) => Comida) => setDatos((d) => ({ ...d, comida: fn(d.comida || COMIDA_VACIA) })), []);
   const rearmar = useCallback(() => setDatos((d) => ({ ...d, fuente: null, sesion: null })), []);
   const exportar = useCallback(() => JSON.stringify({ app: "remate", version: 1, fecha: hoyISO(), datos }), [datos]);
   const importar = useCallback((txt: string) => {
@@ -153,7 +157,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const v = useMemo(() => ({ listo, plan, datos, planNuevo, cerrarAviso: () => setPlanNuevo(false),
-    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, exportar, importar }),
-    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, exportar, importar]);
+    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, comida: datos.comida || COMIDA_VACIA, editarComida, exportar, importar }),
+    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, editarComida, exportar, importar]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }

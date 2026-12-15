@@ -24,4 +24,5 @@ export type Datos = {
   fuente?: "agustin" | "propia" | null;
   perfil?: import("./generar").Perfil | null;
   planPropio?: Plan | null;
+  comida?: import("./nutricion").Comida;
 };

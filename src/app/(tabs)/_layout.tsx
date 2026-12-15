@@ -17,6 +17,7 @@ export default function TabsLayout() {
       }}>
         <Tabs.Screen name="index" options={{ title: "Hoy", tabBarIcon: ({ focused }) => <Icono e="🏋️" on={focused} /> }} />
         <Tabs.Screen name="progreso" options={{ title: "Progreso", tabBarIcon: ({ focused }) => <Icono e="📈" on={focused} /> }} />
+        <Tabs.Screen name="comida" options={{ title: "Comida", tabBarIcon: ({ focused }) => <Icono e="🥗" on={focused} /> }} />
         <Tabs.Screen name="historial" options={{ title: "Historial", tabBarIcon: ({ focused }) => <Icono e="🗓️" on={focused} /> }} />
         <Tabs.Screen name="plan" options={{ title: "Plan", tabBarIcon: ({ focused }) => <Icono e="📋" on={focused} /> }} />
       </Tabs>
