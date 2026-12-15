@@ -42,6 +42,7 @@ export default function PlanPantalla() {
       <View style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
         <Text style={s.h1}>Tu plan</Text>
         <Text style={s.sub}>{plan.nombre} · {plan.semanas} semanas · {plan.dias.length} días por semana</Text>
+        <Boton tipo="borde" onPress={() => router.push("/guia")}>📖 Cómo usar la app</Boton>
 
         <Seccion>Semana a semana</Seccion>
         {plan.consejosSemana.map((c, i) => (

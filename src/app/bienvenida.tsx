@@ -55,6 +55,7 @@ export default function Bienvenida() {
             <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
             <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
             <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
+            <Pressable onPress={() => router.push("/guia")} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}><Text style={[s.p, { color: C.acc, fontFamily: F.fuerte }]}>📖 ¿Cómo se usa? Mirá la guía</Text></Pressable>
             <Text style={s.aviso}>Las rutinas son orientativas y no reemplazan a un profesor ni a un médico. Ante dolor o lesión, consultá.</Text>
           </View>
         ) : null}
