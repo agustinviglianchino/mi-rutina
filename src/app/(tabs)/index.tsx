@@ -2,6 +2,7 @@ import { Redirect, router } from "expo-router";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CompartirRutina } from "../../components/CompartirRutina";
 import { EjercicioCard } from "../../components/EjercicioCard";
 import { Boton, Fila, Seccion, Tarjeta, toque } from "../../components/ui";
 import { DIAS, hoyISO } from "../../lib/fechas";
@@ -154,6 +155,7 @@ export default function Hoy() {
             <Boton disabled={!ok} onPress={() => { timer.saltar(); app.terminar(dia.id); }}>Terminar entrenamiento</Boton>
           </Tarjeta>
         )}
+        <View style={{ marginTop: 24 }}><CompartirRutina /></View>
       </View>
     </ScrollView>
   );

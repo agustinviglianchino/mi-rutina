@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { contar } from "../lib/contar";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,7 +35,7 @@ export default function Bienvenida() {
     if (n.length) set({ objetivo: n[0], extras: n.slice(1) });
   };
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
-  const fin = () => { app.crearPlan(p); router.replace("/"); };
+  const fin = () => { app.crearPlan(p); contar("rutina-creada"); router.replace("/"); };
   const pasos = 9;
   const atras = () => setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
 
@@ -54,7 +55,7 @@ export default function Bienvenida() {
             <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
             <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
             <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
-            <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
+            <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); contar("rutina-padel"); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
             <Pressable onPress={() => router.push("/guia")} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}><Text style={[s.p, { color: C.acc, fontFamily: F.fuerte }]}>📖 ¿Cómo se usa? Mirá la guía</Text></Pressable>
             <Text style={s.aviso}>Las rutinas son orientativas y no reemplazan a un profesor ni a un médico. Ante dolor o lesión, consultá.</Text>
           </View>

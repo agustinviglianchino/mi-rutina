@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Alert, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Seccion, Tarjeta } from "../../components/ui";
+import { CompartirRutina } from "../../components/CompartirRutina";
 import { DIAS } from "../../lib/fechas";
 import { useApp } from "../../lib/store";
 import { C, F } from "../../lib/tema";
@@ -42,6 +43,7 @@ export default function PlanPantalla() {
       <View style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
         <Text style={s.h1}>Tu plan</Text>
         <Text style={s.sub}>{plan.nombre} · {plan.semanas} semanas · {plan.dias.length} días por semana</Text>
+        <CompartirRutina />
         <Boton tipo="borde" onPress={() => router.push("/guia")}>📖 Cómo usar la app</Boton>
 
         <Seccion>Semana a semana</Seccion>

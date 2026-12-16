@@ -36,6 +36,7 @@ extra = (f'<meta name="robots" content="noindex,nofollow"><link rel="manifest" h
 h = h.replace('</head>', extra + '</head>')
 h = h.replace('<head>', '<head>' + GUARD, 1)
 h = re.sub(r'<meta name="viewport"[^>]*>', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">', h)
+h = h.replace('</head>', '<script data-goatcounter="https://agustinguias.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>')
 h = h.replace('</body>', f"<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('{B}/sw.js',{{scope:'{B}/'}})</script></body>")
 open(f'{D}/index.html', 'w').write(h)
 open(f'{D}/robots.txt', 'w').write('User-agent: *\nDisallow: /\n')
