@@ -31,7 +31,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Compilar versión web
-        run: npx expo export --platform web --base-url /mi-rutina/prueba
+        run: npx expo export --platform web
 
       - name: Guardar versión web de prueba
         uses: actions/upload-artifact@v4
