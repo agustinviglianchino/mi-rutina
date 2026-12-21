@@ -1,6 +1,15 @@
 // Piezas compartidas por las funciones de PLENA FIT Pro.
 export const URL = Deno.env.get("SUPABASE_URL")!;
-const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Clave secreta del proyecto: la nueva (sb_secret_…) o, si no está, la vieja service_role.
+function claveSecreta(): string {
+  try {
+    const j = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const v = j.default || Object.values(j)[0];
+    if (v) return String(v);
+  } catch { /* sigue */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
+const SR = claveSecreta();
 export const MP = Deno.env.get("MP_ACCESS_TOKEN") || "";
 export const PRECIO = Number(Deno.env.get("PRO_PRECIO") || "6990");
 
@@ -22,7 +31,10 @@ export async function usuario(req: Request): Promise<{ id: string; email: string
   return u?.id ? { id: u.id, email: u.email || "" } : null;
 }
 
-const db = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
+// Las claves nuevas (sb_…) van solo en "apikey"; las viejas (JWT) también como Bearer.
+const db: Record<string, string> = SR.startsWith("sb_")
+  ? { apikey: SR, "Content-Type": "application/json" }
+  : { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 export async function leerSuscripcion(uid: string) {
   const r = await fetch(`${URL}/rest/v1/suscripciones?user_id=eq.${uid}&select=*`, { headers: db });
   return ((await r.json()) as any[])[0] || null;
