@@ -38,7 +38,7 @@
       "backgroundColor": "#0E0E10"
     },
     "experiments": {
-      "baseUrl": "/mi-rutina/prueba"
+      "baseUrl": "/mi-rutina"
     }
   }
 }

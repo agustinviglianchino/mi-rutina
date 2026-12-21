@@ -1,21 +1,21 @@
-name: Pruebas PLENA FIT
+name: Publicar PLENA FIT
 
 on:
   push:
     branches:
-      - plena-verde-pruebas
+      - main
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: plena-prueba
-  cancel-in-progress: true
+  group: plena-publicar
+  cancel-in-progress: false
 
 jobs:
-  verificar:
-    name: Verificar y publicar en /mi-rutina/prueba/
+  publicar:
+    name: Verificar y publicar en /mi-rutina/
     runs-on: ubuntu-latest
 
     steps:
@@ -28,47 +28,42 @@ jobs:
           node-version: '22'
           cache: npm
 
+      - name: Preparar Python (íconos y app instalable)
+        run: pip install pillow
+
       - name: Instalar dependencias
         run: npm ci
 
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
-      # La ruta base queda grabada dentro del JavaScript al compilar:
-      # tiene que ser /mi-rutina/prueba en app.json (experiments.baseUrl).
+      # La ruta base queda grabada dentro del JavaScript al compilar.
       - name: Revisar ruta base
         run: |
           BASE=$(node -p "require('./app.json').expo.experiments.baseUrl")
           echo "Ruta base: $BASE"
-          test "$BASE" = "/mi-rutina/prueba"
+          test "$BASE" = "/mi-rutina"
 
       - name: Compilar versión web
-        run: npx expo export --platform web --output-dir dist
+        run: bash scripts/web.sh
 
-      - name: Comprobar que el index apunte a /mi-rutina/prueba
+      - name: Comprobar archivos
         run: |
           grep -o 'src="[^"]*"' dist/index.html
-          ! grep -q 'src="/mi-rutina/_expo' dist/index.html
+          grep -q 'src="/mi-rutina/_expo' dist/index.html
+          ! grep -q '/mi-rutina/prueba' dist/index.html
+          test -f dist/sw.js && test -f dist/manifest.json && test -f dist/404.html && test -f dist/rutina.json
 
-      - name: Guardar versión web de prueba
-        uses: actions/upload-artifact@v4
-        with:
-          name: PLENA-FIT-web-prueba
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
-
-      # Publica SOLO la carpeta prueba/ de gh-pages. La versión principal no se toca.
-      - name: Publicar en gh-pages/prueba
+      - name: Publicar en gh-pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add pages origin/gh-pages
-          rm -rf pages/prueba
-          cp -r dist pages/prueba
+          find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r dist/. pages/
           cd pages
-          git add -A prueba
+          git add -A
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -m "Prueba PLENA FIT (${GITHUB_SHA::7})"
+          git commit -m "Publicar PLENA FIT (${GITHUB_SHA::7})"
           git push origin HEAD:gh-pages
