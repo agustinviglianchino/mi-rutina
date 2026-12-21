@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "../lib/store";
+import { ProProvider } from "../lib/proCtx";
 import { C } from "../lib/tema";
 import { TimerProvider } from "../lib/timer";
 
@@ -19,14 +20,17 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <AppProvider>
+        <ProProvider>
         <TimerProvider>
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
             <Stack.Screen name="editar" options={{ presentation: "modal" }} />
             <Stack.Screen name="test" options={{ presentation: "modal" }} />
             <Stack.Screen name="guia" options={{ presentation: "modal" }} />
+            <Stack.Screen name="pro" />
           </Stack>
         </TimerProvider>
+        </ProProvider>
       </AppProvider>
     </SafeAreaProvider>
   );

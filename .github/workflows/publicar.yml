@@ -63,7 +63,7 @@ jobs:
           # Se guardan los scripts viejos de la app (app/_expo): el navegador guarda
           # la página hasta 10 minutos y, si los borramos, esa página vieja no carga.
           mkdir -p viejos && { cp -r pages/app/_expo viejos/ 2>/dev/null || true; }
-          find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name prueba -exec rm -rf {} +
           cp -r sitio/. pages/
           if [ -d viejos/_expo ]; then cp -rn viejos/_expo/. pages/app/_expo/; fi
           cd pages

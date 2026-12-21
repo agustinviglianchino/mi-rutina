@@ -1,0 +1,61 @@
+name: Servidor de PLENA Pro (Supabase)
+
+# Crea las tablas, configura el mail con código y publica las funciones de cobro.
+# Necesita el secreto SUPABASE_ACCESS_TOKEN (Settings → Secrets and variables → Actions).
+on:
+  push:
+    branches: [main, pro]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
+  workflow_dispatch:
+
+env:
+  REF: gwmlgpupbijqmgejhkhj
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar el permiso
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Falta el secreto SUPABASE_ACCESS_TOKEN en GitHub."
+            exit 1
+          fi
+
+      - name: Crear o actualizar las tablas
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          jq -n --rawfile q supabase/sql/001_pro.sql '{query:$q}' > /tmp/q.json
+          code=$(curl -s -o /tmp/r.txt -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data @/tmp/q.json)
+          cat /tmp/r.txt; echo; test "$code" -lt 300
+
+      - name: Configurar el ingreso con código por mail
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          jq -n --rawfile html supabase/correo.html '{
+            site_url: "https://plenafit.com.ar/app",
+            uri_allow_list: "https://plenafit.com.ar/**",
+            mailer_otp_length: 6,
+            mailer_otp_exp: 3600,
+            mailer_subjects_magic_link: "Tu código de PLENA FIT",
+            mailer_templates_magic_link_content: $html,
+            mailer_subjects_confirmation: "Tu código de PLENA FIT",
+            mailer_templates_confirmation_content: $html
+          }' > /tmp/a.json
+          code=$(curl -s -o /tmp/r.txt -w "%{http_code}" -X PATCH "https://api.supabase.com/v1/projects/$REF/config/auth" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data @/tmp/a.json)
+          head -c 300 /tmp/r.txt; echo; test "$code" -lt 300
+
+      - name: Publicar las funciones
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          npx -y supabase@latest functions deploy pro --project-ref "$REF" --no-verify-jwt --use-api
+          npx -y supabase@latest functions deploy mp-webhook --project-ref "$REF" --no-verify-jwt --use-api

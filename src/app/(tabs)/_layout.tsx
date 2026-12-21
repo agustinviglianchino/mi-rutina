@@ -2,10 +2,15 @@ import { Tabs } from "expo-router";
 import { Text, View } from "react-native";
 import { BarraTimer } from "../../components/BarraTimer";
 import { C, F } from "../../lib/tema";
+import { ProPanel } from "../../components/ProPanel";
+import { usePro } from "../../lib/proCtx";
 
 const Icono = ({ e, on }: { e: string; on: boolean }) => <Text style={{ fontSize: 20, opacity: on ? 1 : 0.5 }}>{e}</Text>;
 
 export default function TabsLayout() {
+  const pro = usePro();
+  // Pasados los días gratis sin Pro, se muestra la pantalla para suscribirse.
+  if (pro.bloqueado) return <ProPanel bloqueado />;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Tabs screenOptions={{

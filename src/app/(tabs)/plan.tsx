@@ -6,10 +6,12 @@ import { Boton, Seccion, Tarjeta } from "../../components/ui";
 import { CompartirRutina } from "../../components/CompartirRutina";
 import { DIAS } from "../../lib/fechas";
 import { useApp } from "../../lib/store";
+import { usePro } from "../../lib/proCtx";
 import { C, F } from "../../lib/tema";
 
 export default function PlanPantalla() {
   const app = useApp();
+  const pro = usePro();
   const ins = useSafeAreaInsets();
   const [pegar, setPegar] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
@@ -46,6 +48,12 @@ export default function PlanPantalla() {
         <CompartirRutina />
         <Boton tipo="borde" onPress={() => router.push("/guia")}>📖 Cómo usar la app</Boton>
 
+        <Seccion>PLENA Pro</Seccion>
+        <Tarjeta style={{ borderColor: C.acc }}>
+          <Text style={s.p}>{pro.estado === "activo" ? `Sos Pro ✓  Cuenta: ${pro.sesion?.email}` : pro.diasPrueba > 0 ? `Te quedan ${pro.diasPrueba} días de prueba gratis.` : "Tu prueba gratis terminó."}</Text>
+          <View style={{ height: 10 }} />
+          <Boton tipo={pro.estado === "activo" ? "borde" : "lleno"} onPress={() => router.push("/pro")}>{pro.estado === "activo" ? "Mi cuenta" : "Pasate a Pro"}</Boton>
+        </Tarjeta>
         <Seccion>Semana a semana</Seccion>
         {plan.consejosSemana.map((c, i) => (
           <Tarjeta key={i} style={i + 1 === sem ? { borderColor: C.acc } : undefined}>
