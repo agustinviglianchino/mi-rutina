@@ -7,11 +7,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: plena-prueba
+  cancel-in-progress: true
 
 jobs:
   verificar:
-    name: Verificar aplicación
+    name: Verificar y publicar en /mi-rutina/prueba/
     runs-on: ubuntu-latest
 
     steps:
@@ -30,8 +34,21 @@ jobs:
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
+      # La ruta base queda grabada dentro del JavaScript al compilar:
+      # tiene que ser /mi-rutina/prueba en app.json (experiments.baseUrl).
+      - name: Revisar ruta base
+        run: |
+          BASE=$(node -p "require('./app.json').expo.experiments.baseUrl")
+          echo "Ruta base: $BASE"
+          test "$BASE" = "/mi-rutina/prueba"
+
       - name: Compilar versión web
-        run: npx expo export --platform web
+        run: npx expo export --platform web --output-dir dist
+
+      - name: Comprobar que el index apunte a /mi-rutina/prueba
+        run: |
+          grep -o 'src="[^"]*"' dist/index.html
+          ! grep -q 'src="/mi-rutina/_expo' dist/index.html
 
       - name: Guardar versión web de prueba
         uses: actions/upload-artifact@v4
@@ -41,4 +58,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      
+      # Publica SOLO la carpeta prueba/ de gh-pages. La versión principal no se toca.
+      - name: Publicar en gh-pages/prueba
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          git worktree add pages origin/gh-pages
+          rm -rf pages/prueba
+          cp -r dist pages/prueba
+          cd pages
+          git add -A prueba
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Prueba PLENA FIT (${GITHUB_SHA::7})"
+          git push origin HEAD:gh-pages
