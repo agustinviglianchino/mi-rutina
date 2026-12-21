@@ -230,5 +230,5 @@ const s = StyleSheet.create({
   cambiar: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: C.card2 },
   cambiarT: { color: C.ink, fontFamily: F.medio, fontSize: 13 },
   anotar: { backgroundColor: C.acc, borderRadius: 12, paddingHorizontal: 18, justifyContent: "center" },
-  anotarT: { color: "#fff", fontFamily: F.fuerte, fontSize: 15 },
+  anotarT: { color: C.bg, fontFamily: F.fuerte, fontSize: 15 },
 });

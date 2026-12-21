@@ -61,7 +61,7 @@ function Barras({ datos, m, ancho }: { datos: ReturnType<typeof semanas>; m: Met
         const x = P + i * bw + bw * 0.18, w = bw * 0.64, actual = i === datos.length - 1;
         return (
           <React.Fragment key={d.lunes}>
-            {h ? <Rect x={x} y={base - h} width={w} height={h} rx={6} fill={actual ? C.acc : "#7A3A20"} /> : null}
+            {h ? <Rect x={x} y={base - h} width={w} height={h} rx={6} fill={actual ? C.acc : "#526B32"} /> : null}
             {v ? <SText fontFamily={F.fuerte} x={x + w / 2} y={base - h - 6} fill={C.ink} fontSize={11} fontWeight="700" textAnchor="middle">{fmt(v)}</SText> : null}
             <SText fontFamily={F.fuerte} x={x + w / 2} y={H - 10} fill={actual ? C.ink : C.soft} fontSize={10} textAnchor="middle">{actual ? "Esta" : d.lunes.slice(8) + "/" + d.lunes.slice(5, 7)}</SText>
           </React.Fragment>
