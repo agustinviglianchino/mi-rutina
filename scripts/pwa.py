@@ -1,6 +1,6 @@
 import json, os, re, hashlib
 from PIL import Image
-D = 'dist'; B = '/mi-rutina'
+D = 'dist'; B = json.load(open('app.json'))['expo']['experiments']['baseUrl'].rstrip('/')
 for n in (192, 512):
     Image.open('assets/icon.png').resize((n, n), Image.LANCZOS).save(f'{D}/icon-{n}.png')
 Image.open('assets/icon.png').resize((180, 180), Image.LANCZOS).save(f'{D}/apple-touch-icon.png')

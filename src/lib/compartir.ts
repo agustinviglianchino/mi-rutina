@@ -2,7 +2,7 @@
 import type { Plan } from "./tipos";
 import { contar } from "./contar";
 
-const LINK = "agustinviglianchino.github.io/mi-rutina";
+const LINK = "plenafit.com.ar";
 const NAR = "#FF5A1F";
 
 function lineas(ctx: CanvasRenderingContext2D, txt: string, max: number) {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Arma la app web instalable en dist/ (para GitHub Pages en /mi-rutina).
+# Arma la app web instalable en dist/ (la ruta sale de experiments.baseUrl en app.json).
 set -e
 cd "$(dirname "$0")/.."
 rm -rf dist

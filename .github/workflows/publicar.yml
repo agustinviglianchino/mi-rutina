@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publicar:
-    name: Verificar y publicar en /mi-rutina/
+    name: Verificar y publicar plenafit.com.ar (web + app en /app/)
     runs-on: ubuntu-latest
 
     steps:
@@ -42,17 +42,17 @@ jobs:
         run: |
           BASE=$(node -p "require('./app.json').expo.experiments.baseUrl")
           echo "Ruta base: $BASE"
-          test "$BASE" = "/mi-rutina"
+          test "$BASE" = "/app"
 
-      - name: Compilar versión web
-        run: bash scripts/web.sh
+      - name: Compilar web y app
+        run: bash scripts/sitio.sh
 
       - name: Comprobar archivos
         run: |
-          grep -o 'src="[^"]*"' dist/index.html
-          grep -q 'src="/mi-rutina/_expo' dist/index.html
-          ! grep -q '/mi-rutina/prueba' dist/index.html
-          test -f dist/sw.js && test -f dist/manifest.json && test -f dist/404.html && test -f dist/rutina.json
+          grep -o 'src="[^"]*"' sitio/app/index.html
+          grep -q 'src="/app/_expo' sitio/app/index.html
+          test -f sitio/index.html && test -f sitio/CNAME && test -f sitio/404.html
+          test -f sitio/app/sw.js && test -f sitio/app/manifest.json && test -f sitio/app/rutina.json
 
       - name: Publicar en gh-pages
         run: |
@@ -60,10 +60,12 @@ jobs:
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add pages origin/gh-pages
-          # Se conservan los scripts viejos de _expo: el navegador guarda la página
-          # hasta 10 minutos y, si los borramos, esa página vieja queda en blanco.
-          find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name _expo -exec rm -rf {} +
-          cp -r dist/. pages/
+          # Se guardan los scripts viejos de la app (app/_expo): el navegador guarda
+          # la página hasta 10 minutos y, si los borramos, esa página vieja no carga.
+          mkdir -p viejos && { cp -r pages/app/_expo viejos/ 2>/dev/null || true; }
+          find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r sitio/. pages/
+          if [ -d viejos/_expo ]; then cp -rn viejos/_expo/. pages/app/_expo/; fi
           cd pages
           git add -A
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi

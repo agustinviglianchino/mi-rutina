@@ -3,7 +3,7 @@ import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { DEMOS, UNA_FOTO } from "../data/demos";
 import { C, F } from "../lib/tema";
 
-const BASE = Platform.OS === "web" ? "/mi-rutina/demos/" : "https://agustinviglianchino.github.io/mi-rutina/demos/";
+const BASE = Platform.OS === "web" ? "/app/demos/" : "https://plenafit.com.ar/app/demos/";
 
 /** Demostración animada: alterna la posición inicial y la final del ejercicio. */
 export function Demo({ id }: { id: string }) {
