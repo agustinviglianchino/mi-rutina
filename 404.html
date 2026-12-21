@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <head><style>html,body{background:#0E0E10}</style><script>window.__err=[];window.addEventListener('error',function(e){window.__err.push(e.message||String(e))});window.addEventListener('unhandledrejection',function(e){window.__err.push(String(e.reason&&e.reason.message||e.reason))});
+  <head><script>(function(){var p=location.pathname;if(p.indexOf('/app')===0)return;var r=['/bienvenida','/plan','/comida','/progreso','/historial','/guia','/test','/editar'];for(var i=0;i<r.length;i++){if(p.indexOf(r[i])===0){location.replace('/app'+p+location.search);return}}location.replace('/')})()</script><style>html,body{background:#0E0E10}</style><script>window.__err=[];window.addEventListener('error',function(e){window.__err.push(e.message||String(e))});window.addEventListener('unhandledrejection',function(e){window.__err.push(String(e.reason&&e.reason.message||e.reason))});
 setTimeout(function(){var r=document.getElementById('root');if(r&&r.innerText.trim())return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0E0E10;color:#F4F1EC;font:16px system-ui;padding:28px;display:flex;flex-direction:column;justify-content:center;z-index:9';
 d.innerHTML='<b style="font-size:24px">La app no cargó</b><p style="color:#A1A1AA">Tus datos están a salvo. Tocá Reparar para bajar la última versión.</p><button id="rep" style="background:#B8FF3B;color:#0E0E10;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800">Reparar</button><p id="det" style="color:#A1A1AA;font-size:12px;margin-top:20px"></p>';
 document.body.appendChild(d);document.getElementById('det').textContent='Detalle: '+(window.__err.join(' | ')||'sin error');
@@ -8,7 +8,7 @@ document.getElementById('rep').onclick=function(){var p=[];if(navigator.serviceW
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-    <title>Plena</title>
+    <title>PLENA FIT</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
@@ -28,13 +28,13 @@ document.getElementById('rep').onclick=function(){var p=[];if(navigator.serviceW
       }
     </style>
   <meta name="theme-color" content="#B8FF3B">
-<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/mi-rutina/manifest.json"><link rel="apple-touch-icon" href="/mi-rutina/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plena"><meta name="theme-color" content="#B8FF3B"><script data-goatcounter="https://agustinguias.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/app/manifest.json"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PLENA FIT"><meta name="theme-color" content="#B8FF3B"><script data-goatcounter="https://agustinguias.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/mi-rutina/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/mi-rutina/_expo/static/js/web/__common-10df5b93f1233d22d8faeda8c23365b1.js" defer></script><script src="/mi-rutina/_expo/static/js/web/entry-41df6666585a7642295ac9d831748cfd.js" defer></script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/mi-rutina/sw.js',{scope:'/mi-rutina/'})</script></body>
+  <script src="/app/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/app/_expo/static/js/web/__common-1261f03f243f760259b2ed45e0d0cd6c.js" defer></script><script src="/app/_expo/static/js/web/entry-982b3379c42cd7e594d720d152beccb4.js" defer></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'})</script></body>
 </html>
