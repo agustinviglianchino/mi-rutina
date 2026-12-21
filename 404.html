@@ -2,7 +2,7 @@
 <html lang="en">
   <head><style>html,body{background:#0E0E10}</style><script>window.__err=[];window.addEventListener('error',function(e){window.__err.push(e.message||String(e))});window.addEventListener('unhandledrejection',function(e){window.__err.push(String(e.reason&&e.reason.message||e.reason))});
 setTimeout(function(){var r=document.getElementById('root');if(r&&r.innerText.trim())return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0E0E10;color:#F4F1EC;font:16px system-ui;padding:28px;display:flex;flex-direction:column;justify-content:center;z-index:9';
-d.innerHTML='<b style="font-size:24px">La app no cargó</b><p style="color:#A1A1AA">Tus datos están a salvo. Tocá Reparar para bajar la última versión.</p><button id="rep" style="background:#FF5A1F;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800">Reparar</button><p id="det" style="color:#A1A1AA;font-size:12px;margin-top:20px"></p>';
+d.innerHTML='<b style="font-size:24px">La app no cargó</b><p style="color:#A1A1AA">Tus datos están a salvo. Tocá Reparar para bajar la última versión.</p><button id="rep" style="background:#B8FF3B;color:#0E0E10;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800">Reparar</button><p id="det" style="color:#A1A1AA;font-size:12px;margin-top:20px"></p>';
 document.body.appendChild(d);document.getElementById('det').textContent='Detalle: '+(window.__err.join(' | ')||'sin error');
 document.getElementById('rep').onclick=function(){var p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(x){return x.unregister()}))}));if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(p).then(function(){location.reload()},function(){location.reload()})}},12000)</script>
     <meta charset="utf-8" />
@@ -27,14 +27,14 @@ document.getElementById('rep').onclick=function(){var p=[];if(navigator.serviceW
         flex: 1;
       }
     </style>
-  <meta name="theme-color" content="#FF5A1F">
-<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/mi-rutina/manifest.json"><link rel="apple-touch-icon" href="/mi-rutina/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plena"><meta name="theme-color" content="#FF5A1F"><script data-goatcounter="https://agustinguias.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
+  <meta name="theme-color" content="#B8FF3B">
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/mi-rutina/manifest.json"><link rel="apple-touch-icon" href="/mi-rutina/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plena"><meta name="theme-color" content="#B8FF3B"><script data-goatcounter="https://agustinguias.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
 
   <body>
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/mi-rutina/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/mi-rutina/_expo/static/js/web/__common-1714a6e20d8b0553aaa2ad3802ddd72d.js" defer></script><script src="/mi-rutina/_expo/static/js/web/entry-31f0338b871a0ea9a3ef76541c8258ba.js" defer></script>
+  <script src="/mi-rutina/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/mi-rutina/_expo/static/js/web/__common-10df5b93f1233d22d8faeda8c23365b1.js" defer></script><script src="/mi-rutina/_expo/static/js/web/entry-41df6666585a7642295ac9d831748cfd.js" defer></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/mi-rutina/sw.js',{scope:'/mi-rutina/'})</script></body>
 </html>
