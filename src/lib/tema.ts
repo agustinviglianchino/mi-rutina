@@ -5,13 +5,14 @@ export const C = {
   line: "#2E2E33",
   ink: "#F4F1EC",
   soft: "#A1A1AA",
-  acc: "#FF5A1F",
-  accSoft: "#3A1C10",
+  acc: "#B8FF3B",
+  accSoft: "#253416",
   ok: "#34D17A",
   okSoft: "#0F2E1D",
   warn: "#FFC53D",
   danger: "#FF4D4F",
 };
+
 export const F = {
   titulo: "BarlowCondensed_800ExtraBold",
   semi: "BarlowCondensed_600SemiBold",
