@@ -74,7 +74,7 @@ nav .btn{padding:11px 20px;font-size:15px}
 .p:hover{border-color:var(--or);transform:translateY(-3px)}
 .p .im{aspect-ratio:1.25;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle at 50% 40%,#2c2c32,#1b1b1f)}
 .p .bd{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.p .lv{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--am)}
+.p .lv{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
 .p h4{font-size:17px;line-height:1.25}
 .p p{font-size:14px;color:var(--mu);flex:1}
 .p a{margin-top:10px;text-align:center;font-weight:700;font-size:14px;padding:12px;border-radius:12px;background:var(--bg3);border:1px solid var(--line)}
@@ -136,3 +136,7 @@ footer .w{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
 .p .alt{font-size:13px;color:var(--mu);margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .p .alt a{margin:0;padding:6px 12px;font-size:13px;border-radius:99px}
+
+.p .im{color:var(--or);background:radial-gradient(circle at 50% 42%,rgba(184,255,59,.10),#18181b 62%)}
+.p .im svg{width:84px;height:84px;transition:transform .25s}
+.p:hover .im svg{transform:scale(1.08) rotate(-3deg)}
