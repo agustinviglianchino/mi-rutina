@@ -51,7 +51,10 @@ export default function Bienvenida() {
 
         {paso === 0 ? (
           <View>
-            <View style={s.logo}><Text style={s.logoT}>P</Text></View>
+            <View style={s.marca}>
+              <View style={s.logo}><Text style={s.logoT}>P</Text><View style={s.logoPunto} /></View>
+              <Text style={s.marcaT}>PLENA <Text style={{ color: C.acc }}>FIT</Text></Text>
+            </View>
             <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
             <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
             <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
@@ -207,8 +210,11 @@ const s = StyleSheet.create({
   atrasT: { color: C.soft, fontFamily: F.fuerte, fontSize: 16 },
   dots: { flexDirection: "row", gap: 6 },
   dot: { width: 22, height: 6, borderRadius: 3, backgroundColor: C.line },
-  logo: { width: 72, height: 72, borderRadius: 20, backgroundColor: C.acc, alignItems: "center", justifyContent: "center", marginTop: 20 },
-  logoT: { color: "#fff", fontFamily: F.titulo, fontSize: 52 },
+  marca: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 20 },
+  marcaT: { color: C.ink, fontFamily: F.titulo, fontSize: 30, letterSpacing: 2 },
+  logo: { width: 72, height: 72, borderRadius: 20, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, flexDirection: "row", alignItems: "flex-end", justifyContent: "center", paddingBottom: 12 },
+  logoT: { color: C.acc, fontFamily: F.titulo, fontSize: 52, lineHeight: 52 },
+  logoPunto: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.ink, marginLeft: 3, marginBottom: 4 },
   h1: { color: C.ink, fontFamily: F.titulo, fontSize: 54, lineHeight: 56, marginTop: 24 },
   h2: { color: C.ink, fontFamily: F.titulo, fontSize: 38, lineHeight: 40, marginBottom: 6 },
   p: { color: C.soft, fontFamily: F.texto, fontSize: 16, lineHeight: 23, marginTop: 8 },

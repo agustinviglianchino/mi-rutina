@@ -4,7 +4,7 @@ D = 'dist'; B = '/mi-rutina'
 for n in (192, 512):
     Image.open('assets/icon.png').resize((n, n), Image.LANCZOS).save(f'{D}/icon-{n}.png')
 Image.open('assets/icon.png').resize((180, 180), Image.LANCZOS).save(f'{D}/apple-touch-icon.png')
-json.dump({"name": "Plena", "short_name": "Plena", "start_url": B + "/", "scope": B + "/", "display": "standalone",
+json.dump({"name": "PLENA FIT", "short_name": "PLENA FIT", "start_url": B + "/", "scope": B + "/", "display": "standalone",
            "background_color": "#0E0E10", "theme_color": "#B8FF3B", "orientation": "portrait",
            "icons": [{"src": B + f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]},
           open(f'{D}/manifest.json', 'w'))
@@ -32,7 +32,7 @@ h = open(f'{D}/index.html').read()
 extra = (f'<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="{B}/manifest.json">'
          f'<link rel="apple-touch-icon" href="{B}/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">'
          '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
-         '<meta name="apple-mobile-web-app-title" content="Plena"><meta name="theme-color" content="#B8FF3B">')
+         '<meta name="apple-mobile-web-app-title" content="PLENA FIT"><meta name="theme-color" content="#B8FF3B">')
 h = h.replace('</head>', extra + '</head>')
 h = h.replace('<head>', '<head>' + GUARD, 1)
 h = re.sub(r'<meta name="viewport"[^>]*>', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">', h)
