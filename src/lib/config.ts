@@ -6,5 +6,5 @@ export const RUTINA_URL = "https://plenafit.com.ar/app/rutina.json";
 // solo deja hacer lo que permiten las reglas de cada tabla.
 export const SUPA_URL = "https://gwmlgpupbijqmgejhkhj.supabase.co";
 export const SUPA_KEY = "sb_publishable_2JOPoP5t8PRwZPUc6NDHmg_goWcpiCd";
-export const PRO_PRECIO = 5990;     // por mes, en pesos (el cobro real lo define el servidor)
+export const PRO_PRECIO = 6990;     // por mes, en pesos (el cobro real lo define el servidor)
 export const PRUEBA_DIAS = 14;      // días gratis antes de pedir Pro

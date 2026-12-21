@@ -2,7 +2,7 @@
 export const URL = Deno.env.get("SUPABASE_URL")!;
 const SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 export const MP = Deno.env.get("MP_ACCESS_TOKEN") || "";
-export const PRECIO = Number(Deno.env.get("PRO_PRECIO") || "5990");
+export const PRECIO = Number(Deno.env.get("PRO_PRECIO") || "6990");
 
 export const CORS = {
   "Access-Control-Allow-Origin": "*",
