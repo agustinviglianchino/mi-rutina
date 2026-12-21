@@ -60,7 +60,9 @@ jobs:
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add pages origin/gh-pages
-          find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          # Se conservan los scripts viejos de _expo: el navegador guarda la página
+          # hasta 10 minutos y, si los borramos, esa página vieja queda en blanco.
+          find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name _expo -exec rm -rf {} +
           cp -r dist/. pages/
           cd pages
           git add -A
