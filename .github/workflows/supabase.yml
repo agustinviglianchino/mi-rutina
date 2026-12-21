@@ -48,5 +48,5 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          npx -y supabase@latest functions deploy pro --project-ref "$REF" --no-verify-jwt --use-api
-          npx -y supabase@latest functions deploy mp-webhook --project-ref "$REF" --no-verify-jwt --use-api
+          npx -y supabase@latest functions deploy pro --remote="$REF" --no-verify-jwt --use-api --yes
+          npx -y supabase@latest functions deploy mp-webhook --remote="$REF" --no-verify-jwt --use-api --yes
