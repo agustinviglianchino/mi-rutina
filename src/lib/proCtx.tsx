@@ -3,12 +3,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { PRUEBA_DIAS } from "./config";
-import { bajarRespaldo, proGuardado, salir as cerrarSesion, sesionActual, subirRespaldo, verificarPro, type EstadoPro, type Sesion } from "./pro";
+import { bajarRespaldo, proGuardado, sesionDesdeLink, salir as cerrarSesion, sesionActual, subirRespaldo, verificarPro, type EstadoPro, type Sesion } from "./pro";
 import { useApp } from "./store";
 
 const KP = "plena.primerUso.v1";
 type Ctx = {
-  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; bloqueado: boolean;
+  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; bloqueado: boolean; avisoLink: string;
   entro: (s: Sesion) => Promise<void>; revisar: () => Promise<EstadoPro>; salir: () => Promise<void>;
 };
 const Contexto = createContext<Ctx | null>(null);
@@ -20,6 +20,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
   const [estado, setEstado] = useState<EstadoPro>("ninguna");
   const [primer, setPrimer] = useState<number>(Date.now());
+  const [avisoLink, setAvisoLink] = useState("");
 
   const revisar = useCallback(async () => {
     const s = await sesionActual();
@@ -33,6 +34,9 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       let p = Number(await AsyncStorage.getItem(KP));
       if (!p) { p = Date.now(); await AsyncStorage.setItem(KP, String(p)); }
       setPrimer(p);
+      const l = await sesionDesdeLink().catch(() => "error" as const);
+      if (l === "error") setAvisoLink("El link venció o ya se usó. Pedí uno nuevo.");
+      else if (l) { setAvisoLink("¡Listo! Ya entraste con " + l.email + "."); entroRef.current?.(l); }
       setSesion(await sesionActual());
       setEstado(await proGuardado());
       setListo(true);
@@ -44,6 +48,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const entroRef = useRef<((s: Sesion) => Promise<void>) | null>(null);
   const entro = useCallback(async (s: Sesion) => {
     setSesion(s);
     try {
@@ -52,6 +57,8 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     try { setEstado(await verificarPro(s)); } catch {}
   }, [app]);
+
+  entroRef.current = entro;
 
   // Respaldo automático de los datos en la cuenta (cada cambio, con 10 s de espera).
   const ultimo = useRef("");
@@ -66,6 +73,6 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   const salir = useCallback(async () => { await cerrarSesion(); setSesion(null); setEstado("ninguna"); }, []);
   const diasPrueba = Math.max(0, PRUEBA_DIAS - Math.floor((Date.now() - primer) / 864e5));
   const bloqueado = listo && estado !== "activo" && diasPrueba <= 0;
-  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, bloqueado, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, bloqueado, entro, revisar, salir]);
+  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, bloqueado, avisoLink, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, bloqueado, avisoLink, entro, revisar, salir]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }

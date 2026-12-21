@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PRO_PRECIO } from "../lib/config";
-import { entrarConCodigo, linkDePago, pedirCodigo } from "../lib/pro";
+import { linkDePago, pedirLink } from "../lib/pro";
 import { usePro } from "../lib/proCtx";
 import { C, F } from "../lib/tema";
 import { Boton, Tarjeta } from "./ui";
@@ -27,8 +27,7 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
   const pro = usePro();
   const ins = useSafeAreaInsets();
   const [mail, setMail] = useState(pro.sesion?.email || "");
-  const [paso, setPaso] = useState<"mail" | "codigo">("mail");
-  const [codigo, setCodigo] = useState("");
+  const [enviado, setEnviado] = useState(false);
   const [mailMP, setMailMP] = useState("");
   const [cargando, setCargando] = useState(false);
   const [msg, setMsg] = useState("");
@@ -44,10 +43,8 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
   const mandar = () => hacer(async () => {
     const m = mail.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) throw new Error("Escribí un mail válido.");
-    await pedirCodigo(m); setMail(m); setPaso("codigo");
-    setMsg("Te mandamos un código de 6 números. Revisá también Spam o Promociones.");
+    await pedirLink(m, volverURL()); setMail(m); setEnviado(true);
   });
-  const entrar = () => hacer(async () => { const s = await entrarConCodigo(mail, codigo); await pro.entro(s); setMsg(""); });
   const pagar = () => hacer(async () => {
     const link = await linkDePago(pro.sesion!, (mailMP || pro.sesion!.email).trim(), volverURL());
     if (Platform.OS === "web") location.href = link; else await Linking.openURL(link);
@@ -83,19 +80,18 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
 
       {!pro.sesion ? (
         <Tarjeta>
-          <Text style={s.h}>{paso === "mail" ? "1. Creá tu cuenta (o entrá)" : "2. Escribí el código"}</Text>
-          {paso === "mail" ? (
+          <Text style={s.h}>Creá tu cuenta (o entrá)</Text>
+          {!enviado ? (
             <>
-              <Text style={s.p}>Sin contraseña: te mandamos un código al mail.</Text>
+              <Text style={s.p}>Sin contraseña: te mandamos un link al mail.</Text>
               <TextInput style={s.in} value={mail} onChangeText={setMail} placeholder="tu@mail.com" placeholderTextColor={C.soft} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-              <Boton onPress={mandar} disabled={cargando}>Mandarme el código</Boton>
+              <Boton onPress={mandar} disabled={cargando}>Mandarme el link</Boton>
             </>
           ) : (
             <>
-              <Text style={s.p}>Lo mandamos a {mail}.</Text>
-              <TextInput style={[s.in, s.cod]} value={codigo} onChangeText={(t) => setCodigo(t.replace(/\D/g, "").slice(0, 6))} placeholder="000000" placeholderTextColor={C.soft} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />
-              <Boton onPress={entrar} disabled={cargando || codigo.length < 6}>Entrar</Boton>
-              <Pressable onPress={() => { setPaso("mail"); setCodigo(""); setMsg(""); }}><Text style={s.link}>Usar otro mail</Text></Pressable>
+              <Text style={s.p}>Te mandamos un mail a <Text style={{ color: C.ink }}>{mail}</Text>. Abrilo <Text style={{ color: C.ink }}>en este mismo celular</Text> y tocá el link: volvés acá con tu cuenta lista.</Text>
+              <Text style={[s.chico, { marginTop: 8 }]}>¿No llegó? Revisá Spam o Promociones. Puede tardar un par de minutos.</Text>
+              <Pressable onPress={() => { setEnviado(false); setMsg(""); }}><Text style={s.link}>Usar otro mail o reenviar</Text></Pressable>
             </>
           )}
         </Tarjeta>
@@ -110,6 +106,7 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
         </Tarjeta>
       ) : null}
 
+      {pro.avisoLink ? <Text style={[s.msg, { color: C.acc }]}>{pro.avisoLink}</Text> : null}
       {cargando && <ActivityIndicator color={C.acc} />}
       {msg ? <Text style={s.msg}>{msg}</Text> : null}
       {pro.sesion && <Pressable onPress={() => hacer(pro.salir)}><Text style={s.link}>Cerrar sesión</Text></Pressable>}
@@ -133,7 +130,6 @@ const s = StyleSheet.create({
   mes: { color: C.soft, fontFamily: F.semi, fontSize: 20 },
   chico: { color: C.soft, fontFamily: F.texto, fontSize: 12, lineHeight: 17 },
   in: { backgroundColor: C.card2, borderWidth: 1, borderColor: C.line, borderRadius: 12, color: C.ink, fontFamily: F.medio, fontSize: 16, padding: 14, marginVertical: 10 },
-  cod: { fontFamily: F.titulo, fontSize: 30, letterSpacing: 10, textAlign: "center" },
   link: { color: C.acc, fontFamily: F.fuerte, fontSize: 14, textAlign: "center", marginTop: 10 },
   msg: { color: C.warn, fontFamily: F.medio, fontSize: 14, textAlign: "center" },
 });

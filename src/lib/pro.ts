@@ -17,21 +17,32 @@ const deRespuesta = (j: any): Sesion => ({
   email: j.user?.email || "", uid: j.user?.id || "",
 });
 
-/** Manda un código de 6 números al mail. */
-export async function pedirCodigo(email: string) {
-  const r = await fetch(`${SUPA_URL}/auth/v1/otp`, { method: "POST", headers: h(), body: JSON.stringify({ email, create_user: true }) });
+/** Manda un link al mail para entrar. Al abrirlo, vuelve a `volver` con la sesión. */
+export async function pedirLink(email: string, volver: string) {
+  const r = await fetch(`${SUPA_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(volver)}`, {
+    method: "POST", headers: h(), body: JSON.stringify({ email, create_user: true }),
+  });
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
-    throw new Error(r.status === 429 ? "Esperá un minuto y probá de nuevo." : j.msg || j.error_description || "No pudimos mandar el mail.");
+    throw new Error(r.status === 429 ? "Mandamos muchos mails seguidos. Esperá unos minutos y probá de nuevo." : j.msg || j.error_description || "No pudimos mandar el mail.");
   }
 }
 
-export async function entrarConCodigo(email: string, codigo: string): Promise<Sesion> {
-  for (const type of ["email", "signup", "magiclink"]) {
-    const r = await fetch(`${SUPA_URL}/auth/v1/verify`, { method: "POST", headers: h(), body: JSON.stringify({ type, email, token: codigo.trim() }) });
-    if (r.ok) { const s = deRespuesta(await r.json()); await guardar(s); return s; }
-  }
-  throw new Error("El código no es correcto o ya venció.");
+/** Si la página se abrió desde el link del mail, toma la sesión que viene en la dirección. */
+export async function sesionDesdeLink(): Promise<Sesion | "error" | null> {
+  if (typeof location === "undefined" || !location.hash) return null;
+  const q = new URLSearchParams(location.hash.slice(1));
+  const limpiar = () => history.replaceState(null, "", location.pathname + location.search);
+  if (q.get("error")) { limpiar(); return "error"; }
+  const access = q.get("access_token"), refresh = q.get("refresh_token");
+  if (!access || !refresh) return null;
+  limpiar();
+  const r = await fetch(`${SUPA_URL}/auth/v1/user`, { headers: h(access) });
+  if (!r.ok) return "error";
+  const u = await r.json();
+  const s: Sesion = { access, refresh, vence: Date.now() + Number(q.get("expires_in") || 3600) * 1000, email: u.email || "", uid: u.id || "" };
+  await guardar(s);
+  return s;
 }
 
 /** Sesión guardada, renovada si está por vencer. */
