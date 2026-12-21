@@ -32,3 +32,11 @@ jobs:
 
       - name: Compilar versión web
         run: npx expo export --platform web
+
+      - name: Guardar versión web de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLENA-FIT-web-prueba
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
