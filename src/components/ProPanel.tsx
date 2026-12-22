@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import React, { useState } from "react";
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PRO_PRECIO } from "../lib/config";
+import { PRO_PRECIO, PRUEBA_DIAS } from "../lib/config";
 import { linkDePago, pedirLink } from "../lib/pro";
 import { usePro } from "../lib/proCtx";
 import { C, F } from "../lib/tema";
@@ -68,7 +68,7 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
         </Tarjeta>
       ) : (
         <>
-          <Text style={s.titulo}>{bloqueado ? "Terminaron tus 14 días gratis" : pro.diasPrueba > 0 ? `Te quedan ${pro.diasPrueba} días gratis` : "Pasate a Pro"}</Text>
+          <Text style={s.titulo}>{bloqueado ? `Terminaron tus ${PRUEBA_DIAS} días gratis` : pro.diasPrueba > 0 ? `Te quedan ${pro.diasPrueba} días gratis` : "Pasate a Pro"}</Text>
           <Text style={s.p}>{bloqueado ? "Para seguir entrenando con tu plan, pasate a Pro. Tus datos siguen guardados." : "Probá todo gratis. Después, seguí con Pro:"}</Text>
           <Tarjeta>
             {VENTAJAS.map((v) => <Text key={v} style={s.item}><Text style={{ color: C.acc }}>✓ </Text>{v}</Text>)}
