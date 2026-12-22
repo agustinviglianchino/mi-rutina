@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import React from "react";
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AguaHoy, ConsejoDelDia, TuSemana } from "../../components/InicioVivo";
 import { IcoComida, IcoGuia, IcoPro, IcoProgreso, IcoRutina, IcoSuper, IcoTienda } from "../../components/Iconos";
 import { toque } from "../../components/ui";
 import { contar } from "../../lib/contar";
@@ -55,6 +56,9 @@ export default function Inicio() {
         <Opcion grande ico={<IcoRutina color={C.bg} size={38} />} t="Mi rutina"
           d={dia ? `Hoy: ${dia.nombre}` : "Armala en 2 minutos: ejercicios, series y pesos para vos."} onPress={rutina} />
 
+        <TuSemana />
+        <AguaHoy />
+
         <View style={s.grid}>
           <Opcion ico={<IcoComida />} t="Alimentación" d="Tu plan de comidas" onPress={() => router.push("/comida")} />
           <Opcion ico={<IcoSuper />} t="Lista del súper" d="Lo de la semana" onPress={() => router.push({ pathname: "/comida", params: { super: "1" } })} />
@@ -63,6 +67,8 @@ export default function Inicio() {
           <Opcion ico={<IcoPro />} t="Plena Pro" d={pro.estado === "activo" ? "Tu cuenta" : "Todo sin límites"} onPress={() => router.push("/pro")} />
           <Opcion ico={<IcoGuia />} t="Cómo se usa" d="La guía en 1 minuto" onPress={() => router.push("/guia")} />
         </View>
+
+        <ConsejoDelDia />
 
         <Text style={s.aviso}>Las rutinas y planes son orientativos y no reemplazan a un profesor, médico o nutricionista. Ante dolor o lesión, consultá.</Text>
       </View>
