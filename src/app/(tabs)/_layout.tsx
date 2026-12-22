@@ -1,11 +1,11 @@
 import { Tabs } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { IcoComida, IcoInicio, IcoPlan, IcoProgreso, IcoRutina } from "../../components/Iconos";
 import { BarraTimer } from "../../components/BarraTimer";
 import { C, F } from "../../lib/tema";
 import { ProPanel } from "../../components/ProPanel";
 import { usePro } from "../../lib/proCtx";
 
-const Icono = ({ e, on }: { e: string; on: boolean }) => <Text style={{ fontSize: 20, opacity: on ? 1 : 0.5 }}>{e}</Text>;
 
 export default function TabsLayout() {
   const pro = usePro();
@@ -20,11 +20,12 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.acc, tabBarInactiveTintColor: C.soft,
         tabBarLabelStyle: { fontFamily: F.fuerte, fontSize: 11 },
       }}>
-        <Tabs.Screen name="index" options={{ title: "Hoy", tabBarIcon: ({ focused }) => <Icono e="🏋️" on={focused} /> }} />
-        <Tabs.Screen name="progreso" options={{ title: "Progreso", tabBarIcon: ({ focused }) => <Icono e="📈" on={focused} /> }} />
-        <Tabs.Screen name="comida" options={{ title: "Comida", tabBarIcon: ({ focused }) => <Icono e="🥗" on={focused} /> }} />
-        <Tabs.Screen name="historial" options={{ title: "Historial", tabBarIcon: ({ focused }) => <Icono e="🗓️" on={focused} /> }} />
-        <Tabs.Screen name="plan" options={{ title: "Plan", tabBarIcon: ({ focused }) => <Icono e="📋" on={focused} /> }} />
+        <Tabs.Screen name="index" options={{ title: "Inicio", tabBarIcon: ({ focused }) => <IcoInicio size={24} color={focused ? C.acc : C.soft} /> }} />
+        <Tabs.Screen name="hoy" options={{ title: "Rutina", tabBarIcon: ({ focused }) => <IcoRutina size={26} color={focused ? C.acc : C.soft} /> }} />
+        <Tabs.Screen name="progreso" options={{ title: "Progreso", tabBarIcon: ({ focused }) => <IcoProgreso size={24} color={focused ? C.acc : C.soft} /> }} />
+        <Tabs.Screen name="comida" options={{ title: "Comida", tabBarIcon: ({ focused }) => <IcoComida size={24} color={focused ? C.acc : C.soft} /> }} />
+        <Tabs.Screen name="historial" options={{ href: null }} />
+        <Tabs.Screen name="plan" options={{ title: "Plan", tabBarIcon: ({ focused }) => <IcoPlan size={24} color={focused ? C.acc : C.soft} /> }} />
       </Tabs>
       <BarraTimer abajo={76} />
     </View>

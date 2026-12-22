@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -96,7 +97,8 @@ export default function ComidaPantalla() {
   const [editando, setEditando] = useState(false);
   const [dia, setDia] = useState(hoyIdx());
   const [kg, setKg] = useState("");
-  const [verSuper, setVerSuper] = useState(false);
+  const params = useLocalSearchParams<{ super?: string }>();
+  const [verSuper, setVerSuper] = useState(params.super === "1");
 
   const per = app.datos.perfil;
   const inicial: PerfilComida = comida.perfil || {

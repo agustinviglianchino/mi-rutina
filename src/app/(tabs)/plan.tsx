@@ -16,7 +16,14 @@ export default function PlanPantalla() {
   const [pegar, setPegar] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const plan = app.plan;
-  if (!plan) return null;
+  if (!plan) return (
+    <View style={{ flex: 1, backgroundColor: C.bg, padding: 20, paddingTop: ins.top + 24, gap: 12 }}>
+      <Text style={s.h1}>Tu plan</Text>
+      <Text style={s.p}>Todavía no armaste tu rutina.</Text>
+      <Boton onPress={() => router.push("/bienvenida")}>Armar mi rutina</Boton>
+      <Boton tipo="borde" onPress={() => router.push("/pro")}>{pro.estado === "activo" ? "Mi cuenta Pro" : "Pasate a Pro"}</Boton>
+    </View>
+  );
   const copia = async () => {
     const txt = app.exportar();
     if (Platform.OS === "web") {
@@ -88,7 +95,7 @@ export default function PlanPantalla() {
           </Tarjeta>
         ) : null}
         <Boton onPress={() => router.push("/editar")}>Editar rutina</Boton>
-        <Boton tipo="borde" onPress={() => { app.rearmar(); router.replace("/bienvenida"); }}>Armar una rutina nueva</Boton>
+        <Boton tipo="borde" onPress={() => { app.rearmar(); router.push("/bienvenida"); }}>Armar una rutina nueva</Boton>
 
         <Seccion>Copia de seguridad</Seccion>
         <Tarjeta><Text style={s.p}>Tus pesos e historial se guardan solo en este celular. Hacé una copia cada tanto: si cambiás de teléfono o borrás la app, la restaurás y no perdés nada.</Text></Tarjeta>

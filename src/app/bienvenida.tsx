@@ -25,7 +25,7 @@ const Op = ({ on, onPress, t, d, e }: { on: boolean; onPress: () => void; t: str
 export default function Bienvenida() {
   const app = useApp();
   const ins = useSafeAreaInsets();
-  const [paso, setPaso] = useState(0);
+  const [paso, setPaso] = useState(1);
   const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
   const conDeporte = !!p.deporte && p.deporte !== "ninguno";
   const [objs, setObjs] = useState<Objetivo[]>(["musculo"]);
@@ -35,9 +35,9 @@ export default function Bienvenida() {
     if (n.length) set({ objetivo: n[0], extras: n.slice(1) });
   };
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
-  const fin = () => { app.crearPlan(p); contar("rutina-creada"); router.replace("/"); };
+  const fin = () => { app.crearPlan(p); contar("rutina-creada"); router.replace("/hoy"); };
   const pasos = 9;
-  const atras = () => setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
+  const atras = () => paso <= 1 ? (router.canGoBack() ? router.back() : router.replace("/")) : setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: ins.top + 24, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
@@ -46,21 +46,6 @@ export default function Bienvenida() {
           <View style={s.top}>
             <Pressable onPress={atras} accessibilityRole="button" style={s.atras}><Text style={s.atrasT}>‹ Atrás</Text></Pressable>
             <View style={s.dots}>{Array.from({ length: pasos }, (_, i) => <View key={i} style={[s.dot, i < paso && { backgroundColor: C.acc }]} />)}</View>
-          </View>
-        ) : null}
-
-        {paso === 0 ? (
-          <View>
-            <View style={s.marca}>
-              <View style={s.logo}><Text style={s.logoT}>P</Text><View style={s.logoPunto} /></View>
-              <Text style={s.marcaT}>PLENA <Text style={{ color: C.acc }}>FIT</Text></Text>
-            </View>
-            <Text style={s.h1}>Tu rutina,{"\n"}a tu medida.</Text>
-            <Text style={s.p}>Contestá unas preguntas y te armamos un plan de 4 semanas: ejercicios, series, descansos y cómo progresar. Después lo podés editar como quieras.</Text>
-            <Boton onPress={() => setPaso(1)}>Armar mi rutina</Boton>
-            <Boton tipo="borde" onPress={() => { app.usarPlanAgustin(); contar("rutina-padel"); router.replace("/"); }}>Usar la rutina de pádel (readaptación)</Boton>
-            <Pressable onPress={() => router.push("/guia")} accessibilityRole="button" style={{ alignSelf: "center", padding: 12 }}><Text style={[s.p, { color: C.acc, fontFamily: F.fuerte }]}>📖 ¿Cómo se usa? Mirá la guía</Text></Pressable>
-            <Text style={s.aviso}>Las rutinas son orientativas y no reemplazan a un profesor ni a un médico. Ante dolor o lesión, consultá.</Text>
           </View>
         ) : null}
 
