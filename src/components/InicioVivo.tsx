@@ -33,7 +33,7 @@ export function TuSemana() {
         <Text style={s.t}>Tu semana</Text>
         <Text style={s.num}>{n}<Text style={s.de}> / {meta}</Text></Text>
       </View>
-      <View style={s.barra}><View style={[s.relleno, { width: `${Math.min(100, (n / meta) * 100)}%` }]} /></View>
+      <BarraAnimada pct={Math.min(1, n / meta)} />
       <View style={[s.fila, { marginTop: 14 }]}>
         {dias.map((d) => (
           <Pressable key={d.f} onPress={() => { toque(); setAbierto(abierto === d.f ? null : d.f); }} accessibilityRole="button" accessibilityLabel={d.f}
@@ -48,6 +48,12 @@ export function TuSemana() {
       </Text>
     </View>
   );
+}
+
+function BarraAnimada({ pct }: { pct: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: pct, duration: 900, delay: 400, useNativeDriver: false }).start(); }, [v, pct]);
+  return <View style={s.barra}><Animated.View style={[s.relleno, { width: v.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }]} /></View>;
 }
 
 const Vaso = ({ lleno }: { lleno: boolean }) => (

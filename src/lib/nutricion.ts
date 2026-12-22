@@ -12,7 +12,9 @@ export type PerfilComida = {
   dieta: Dieta; sinTacc: boolean; sinLactosa: boolean; noCome: Tag[]; condiciones: string[];
   ajuste: number; // kcal sumadas o restadas por el ajuste semanal
 };
-export type Comida = { perfil: PerfilComida | null; elecciones: Record<string, number>; pesos: { fecha: string; kg: number }[]; ultimoAjuste?: string };
+export type Registrado = { id: string; n: string; kcal: number };
+export type Comida = { perfil: PerfilComida | null; elecciones: Record<string, number>; pesos: { fecha: string; kg: number }[]; ultimoAjuste?: string;
+  diario?: Record<string, Registrado[]> }; // lo que comió cada día (contador de calorías), últimos 30 días
 export const COMIDA_VACIA: Comida = { perfil: null, elecciones: {}, pesos: [] };
 
 export const CONDICIONES = ["Diabetes", "Embarazo o lactancia", "Enfermedad renal", "Trastorno de la conducta alimentaria", "Otra condición médica que afecte lo que comés"];
@@ -284,3 +286,38 @@ export function sugerirAjuste(p: PerfilComida, pesos: { fecha: string; kg: numbe
   }
   return { delta: 0, texto: `Vas ${v}: es justo lo esperado para tu objetivo. Seguí así 👌` };
 }
+
+
+// ---------- Contador de calorías ----------
+/** Calorías de un plato del menú con sus cantidades (4 kcal por g de proteína y carbohidrato, 9 por g de grasa). */
+export function kcalPlato(pl: Plato, po: Porcion): number {
+  let k = 0;
+  for (const c of cantidades(pl, po)) {
+    const a = ALI[c.k], por = a.u === "g" || a.u === "ml" ? 100 : 1;
+    k += ((a.P * 4 + a.C * 4 + a.G * 9) * c.q) / por;
+  }
+  return Math.round(k / 10) * 10 + (pl.v && po.v ? 30 : 0);
+}
+
+// Comidas comunes con calorías APROXIMADAS por porción típica (referencia: tablas de composición de alimentos
+// del USDA FoodData Central y etiquetas habituales en Argentina). Sirven para orientarse, no son exactas.
+export const COMUNES: Registrado[] = [
+  { id: "cafeleche", n: "Café con leche (taza)", kcal: 130 },
+  { id: "medialuna", n: "Medialuna", kcal: 180 },
+  { id: "tostada", n: "Tostada de pan blanco", kcal: 80 },
+  { id: "banana", n: "Banana", kcal: 105 },
+  { id: "manzana", n: "Manzana", kcal: 95 },
+  { id: "huevoduro", n: "Huevo duro", kcal: 75 },
+  { id: "yogurbeb", n: "Yogur bebible (vaso)", kcal: 150 },
+  { id: "frutossecos", n: "Puñado de frutos secos (30 g)", kcal: 180 },
+  { id: "alfajor", n: "Alfajor de chocolate", kcal: 250 },
+  { id: "empanada", n: "Empanada de carne", kcal: 280 },
+  { id: "pizza", n: "Porción de pizza de muzzarella", kcal: 280 },
+  { id: "milanesa", n: "Milanesa al horno (mediana)", kcal: 300 },
+  { id: "fideos", n: "Plato de fideos con salsa", kcal: 450 },
+  { id: "hamburguesa", n: "Hamburguesa con pan", kcal: 500 },
+  { id: "asado", n: "Porción de asado (200 g)", kcal: 580 },
+  { id: "gaseosa", n: "Gaseosa común (lata)", kcal: 140 },
+  { id: "cerveza", n: "Cerveza (lata grande)", kcal: 200 },
+  { id: "vino", n: "Copa de vino", kcal: 125 },
+];

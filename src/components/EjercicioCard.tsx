@@ -4,6 +4,8 @@ import { corta, hoyISO } from "../lib/fechas";
 import { C, F } from "../lib/tema";
 import { CALIBRA, calibrar, type Sugerencia } from "../lib/progresion";
 import { Demo } from "./Demo";
+import { router } from "expo-router";
+import { modoDe } from "../lib/tecnica";
 import type { Ejercicio } from "../lib/tipos";
 import { Etiqueta, Tarjeta, toque } from "./ui";
 
@@ -214,15 +216,23 @@ export function EjercicioCard({ e, n, hechas, historial, onSerie, onPeso, sug, c
         </Text>
       ) : null}
 
-      <Pressable
-        onPress={() => setAbierto(!abierto)}
-        style={s.comoBtn}
-        accessibilityRole="button"
-      >
-        <Text style={s.comoBtnT}>
-          {abierto ? "▾" : "▸"} Cómo se hace
-        </Text>
-      </Pressable>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Pressable
+          onPress={() => setAbierto(!abierto)}
+          style={s.comoBtn}
+          accessibilityRole="button"
+        >
+          <Text style={s.comoBtnT}>
+            {abierto ? "▾" : "▸"} Cómo se hace
+          </Text>
+        </Pressable>
+        {modoDe(e.id) ? (
+          <Pressable onPress={() => { toque(); router.push({ pathname: "/tecnica", params: { id: e.id } }); }} accessibilityRole="button"
+            style={{ backgroundColor: C.accSoft, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7, marginTop: 8 }}>
+            <Text style={{ color: C.acc, fontFamily: F.fuerte, fontSize: 13 }}>📷 Revisá tu técnica</Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       {abierto ? (
         <View>

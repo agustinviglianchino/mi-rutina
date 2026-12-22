@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
+import { ContadorCalorias } from "../../components/Calorias";
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -97,7 +98,7 @@ export default function ComidaPantalla() {
   const [editando, setEditando] = useState(false);
   const [dia, setDia] = useState(hoyIdx());
   const [kg, setKg] = useState("");
-  const params = useLocalSearchParams<{ super?: string }>();
+  const params = useLocalSearchParams<{ super?: string; registrar?: string }>();
   const [verSuper, setVerSuper] = useState(params.super === "1");
 
   const per = app.datos.perfil;
@@ -129,6 +130,7 @@ export default function ComidaPantalla() {
       <View>
         <Text style={s.h1}>Plan de comidas</Text>
         {calc.aviso ? <Text style={[s.p, { color: C.warn }]}>{calc.aviso}</Text> : null}
+        <ContadorCalorias />
 
         <Tarjeta>
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
