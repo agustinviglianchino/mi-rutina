@@ -27,6 +27,7 @@ type Ctx = {
   aplicarTest: (refs: NonNullable<Perfil["refs"]>) => void;
   comida: Comida;
   editarComida: (fn: (c: Comida) => Comida) => void;
+  editar: (fn: (d: Datos) => Datos) => void;
   exportar: () => string;
   importar: (txt: string) => boolean;
 };
@@ -145,6 +146,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return { ...d, perfil, planPropio: { ...d.planPropio, dias } };
   }), []);
   const editarComida = useCallback((fn: (c: Comida) => Comida) => setDatos((d) => ({ ...d, comida: fn(d.comida || COMIDA_VACIA) })), []);
+  const editar = useCallback((fn: (d: Datos) => Datos) => setDatos((d) => fn(d)), []);
   const rearmar = useCallback(() => setDatos((d) => ({ ...d, fuente: null, sesion: null })), []);
   const exportar = useCallback(() => JSON.stringify({ app: "plena", version: 1, fecha: hoyISO(), datos }), [datos]);
   const importar = useCallback((txt: string) => {
@@ -157,7 +159,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const v = useMemo(() => ({ listo, plan, datos, planNuevo, cerrarAviso: () => setPlanNuevo(false),
-    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, comida: datos.comida || COMIDA_VACIA, editarComida, exportar, importar }),
-    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, editarComida, exportar, importar]);
+    sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, comida: datos.comida || COMIDA_VACIA, editarComida, editar, exportar, importar }),
+    [listo, plan, datos, planNuevo, sesionDe, editarSesion, ponerPeso, terminar, semana, diaSugerido, borrarTodo, usarPlanAgustin, crearPlan, guardarPlan, rearmar, aplicarTest, editarComida, editar, exportar, importar]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }

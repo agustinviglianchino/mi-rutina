@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CompartirRutina } from "../../components/CompartirRutina";
+import { Festejo, ParaTuRutina, Recordatorio } from "../../components/Logros";
 import { EjercicioCard } from "../../components/EjercicioCard";
 import { Boton, Fila, Seccion, Tarjeta, toque } from "../../components/ui";
 import { DIAS, hoyISO } from "../../lib/fechas";
@@ -22,6 +23,7 @@ export default function Hoy() {
   const [elegido, setElegido] = useState<string | null>(null);
   const [movAbierta, setMovAbierta] = useState(true);
   const [guiaVista, setGuiaVista] = useState(false);
+  const [fin, setFin] = useState(false);
 
   if (!app.listo) {
     return <View style={{ flex: 1, backgroundColor: C.bg }} />;
@@ -414,6 +416,7 @@ export default function Hoy() {
               onPress={() => {
                 timer.saltar();
                 app.terminar(dia.id);
+                setFin(true);
               }}
             >
               Terminar entrenamiento
@@ -421,9 +424,13 @@ export default function Hoy() {
           </Tarjeta>
         )}
 
+        <ParaTuRutina />
+        <Recordatorio />
+
         <View style={{ marginTop: 24 }}>
           <CompartirRutina />
         </View>
+        <Festejo visible={fin} onCerrar={() => setFin(false)} />
       </View>
     </ScrollView>
   );

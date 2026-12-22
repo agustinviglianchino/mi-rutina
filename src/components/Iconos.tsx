@@ -16,3 +16,5 @@ export const IcoPro = (p: P) => <Base {...p}><Path d="M24 5l5.6 11.6 12.4 1.8-9 
 export const IcoGuia = (p: P) => <Base {...p}><Path d="M8 10h12a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H8zM40 10H28a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h13z" /></Base>;
 export const IcoInicio = (p: P) => <Base {...p}><Path d="M6 22L24 7l18 15" /><Path d="M11 19v21h26V19" /><Path d="M20 40V28h8v12" /></Base>;
 export const IcoPlan = (p: P) => <Base {...p}><Rect x={9} y={7} width={30} height={36} rx={4} /><Path d="M16 17h16M16 25h16M16 33h10" /></Base>;
+export const IcoDesafio = (p: P) => <Base {...p}><Path d="M14 6h20v8a10 10 0 0 1-20 0z" /><Path d="M14 9H7a6 6 0 0 0 7 8M34 9h7a6 6 0 0 1-7 8" /><Path d="M24 24v8M16 42h16M18 42l2-10h8l2 10" /></Base>;
+export const IcoMedida = (p: P) => <Base {...p}><Rect x={5} y={16} width={38} height={16} rx={3} /><Path d="M12 16v6M19 16v4M26 16v6M33 16v4M40 16v6" /></Base>;

@@ -25,4 +25,8 @@ export type Datos = {
   perfil?: import("./generar").Perfil | null;
   planPropio?: Plan | null;
   comida?: import("./nutricion").Comida;
+  medidas?: Medida[];                       // medidas del cuerpo, una por semana
+  desafios?: Record<string, { inicio: string; hechos: number[] }>; // desafíos de 30 días: días completados (1 a 30)
+  medallasVistas?: string[];                // medallas que ya se festejaron
 };
+export type Medida = { fecha: string; peso?: number; cintura?: number; cadera?: number; pecho?: number; brazo?: number; muslo?: number };

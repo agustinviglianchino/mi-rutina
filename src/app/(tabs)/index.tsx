@@ -5,7 +5,8 @@ import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AguaHoy, ConsejoDelDia, TuSemana } from "../../components/InicioVivo";
 import { CaloriasInicio } from "../../components/Calorias";
-import { IcoComida, IcoGuia, IcoPro, IcoProgreso, IcoRutina, IcoSuper, IcoTienda } from "../../components/Iconos";
+import { RachaInicio } from "../../components/Logros";
+import { IcoComida, IcoDesafio, IcoGuia, IcoMedida, IcoPro, IcoProgreso, IcoRutina, IcoSuper, IcoTienda } from "../../components/Iconos";
 import { toque } from "../../components/ui";
 import { contar } from "../../lib/contar";
 import { usePro } from "../../lib/proCtx";
@@ -92,6 +93,7 @@ export default function Inicio() {
         </Entra>
 
         <Entra i={3}><TuSemana /></Entra>
+        <Entra i={4}><RachaInicio /></Entra>
         <Entra i={4}><CaloriasInicio /></Entra>
         <Entra i={5}><AguaHoy /></Entra>
 
@@ -100,7 +102,9 @@ export default function Inicio() {
             <Opcion ico={<IcoComida />} t="Alimentación" d="Tu plan de comidas" onPress={() => router.push("/comida")} />
             <Opcion ico={<IcoSuper />} t="Lista del súper" d="Lo de la semana" onPress={() => router.push({ pathname: "/comida", params: { super: "1" } })} />
             <Opcion ico={<IcoTienda />} t="Tienda" d="Lo que necesitás para entrenar" onPress={tienda} />
-            <Opcion ico={<IcoProgreso />} t="Progreso" d="Tus pesos y avances" onPress={() => router.push("/progreso")} />
+            <Opcion ico={<IcoDesafio />} t="Desafíos 30 días" d="Flexiones, abdomen, piernas" onPress={() => router.push("/desafios")} />
+            <Opcion ico={<IcoMedida />} t="Medidas y fotos" d="Tu cuerpo semana a semana" onPress={() => router.push("/progreso")} />
+            <Opcion ico={<IcoProgreso />} t="Progreso" d="Pesos, racha y medallas" onPress={() => router.push("/progreso")} />
             <Opcion ico={<IcoPro />} t="Plena Pro" d={pro.estado === "activo" ? "Tu cuenta" : "Todo sin límites"} onPress={() => router.push("/pro")} />
             <Opcion ico={<IcoGuia />} t="Cómo se usa" d="La guía en 1 minuto" onPress={() => router.push("/guia")} />
           </View>

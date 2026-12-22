@@ -29,6 +29,7 @@ export default function Raiz() {
             <Stack.Screen name="guia" options={{ presentation: "modal" }} />
             <Stack.Screen name="pro" />
             <Stack.Screen name="tecnica" />
+            <Stack.Screen name="desafios" />
           </Stack>
         </TimerProvider>
         </ProProvider>

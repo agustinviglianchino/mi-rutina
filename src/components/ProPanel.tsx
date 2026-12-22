@@ -13,7 +13,9 @@ const precio = "$" + PRO_PRECIO.toLocaleString("es-AR");
 const VENTAJAS = [
   "Tu plan completo de 4 semanas, con la progresión de pesos semana a semana",
   "Armá planes nuevos y cambiá ejercicios cuando quieras",
-  "Menú de la semana y lista del súper sin límites",
+  "Menú de la semana, contador de calorías y lista del súper",
+  "Cámara que revisa tu técnica y desafíos de 30 días",
+  "Medidas, fotos de progreso, racha y medallas",
   "Tus datos guardados en tu cuenta: cambiás de celu y no perdés nada",
 ];
 

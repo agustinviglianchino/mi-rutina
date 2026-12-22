@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Line, Polyline, Rect, Text as SText } from "react-native-svg";
+import { FotosProgreso } from "../../components/FotosProgreso";
+import { Medallas, RachaInicio } from "../../components/Logros";
+import { Medidas } from "../../components/Medidas";
 import { Seccion, Tarjeta, toque } from "../../components/ui";
 import { corta } from "../../lib/fechas";
 import { useApp } from "../../lib/store";
@@ -98,6 +101,14 @@ export default function Progreso() {
           <Tarjeta style={s.stat}><Text style={s.statN}>{prom ? ["😫", "😕", "😐", "🙂", "💪"][Math.round(prom) - 1] : "—"}</Text><Text style={s.statT}>energía reciente</Text></Tarjeta>
         </View>
 
+        <RachaInicio />
+
+        <Seccion extra="cada semana">Tus medidas</Seccion>
+        <Medidas />
+
+        <Seccion extra="solo en tu celu">Fotos de progreso</Seccion>
+        <FotosProgreso />
+
         <Seccion extra="últimas 8 semanas">Semana a semana</Seccion>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
           {METRICAS.map((x) => (
@@ -142,6 +153,9 @@ export default function Progreso() {
             )}
           </View>
         </Tarjeta>
+
+        <Seccion>Medallas</Seccion>
+        <Medallas />
       </View>
     </ScrollView>
   );
