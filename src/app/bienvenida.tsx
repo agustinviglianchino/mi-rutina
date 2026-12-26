@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { contar } from "../lib/contar";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -26,9 +26,13 @@ export default function Bienvenida() {
   const app = useApp();
   const ins = useSafeAreaInsets();
   const [paso, setPaso] = useState(1);
-  const [p, setP] = useState<Perfil>({ nombre: "", objetivo: "musculo", dias: 3, nivel: 1, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
+  // Desde la web se puede llegar con el objetivo ya elegido: /app/bienvenida?obj=grasa&nivel=1
+  const q = useLocalSearchParams<{ obj?: string; nivel?: string }>();
+  const objIni: Objetivo = (OBJETIVOS.some((o) => o.id === q.obj) && !OBJETIVOS.find((o) => o.id === q.obj)?.deporte ? q.obj : "musculo") as Objetivo;
+  const nivelIni = (q.nivel === "2" ? 2 : q.nivel === "3" ? 3 : 1) as 1 | 2 | 3;
+  const [p, setP] = useState<Perfil>({ nombre: "", objetivo: objIni, dias: 3, nivel: nivelIni, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
   const conDeporte = !!p.deporte && p.deporte !== "ninguno";
-  const [objs, setObjs] = useState<Objetivo[]>(["musculo"]);
+  const [objs, setObjs] = useState<Objetivo[]>([objIni]);
   const togObj = (o: Objetivo) => {
     const n = objs.includes(o) ? objs.filter((x) => x !== o) : objs.length >= 3 ? objs : [...objs, o];
     setObjs(n);
