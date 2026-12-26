@@ -140,3 +140,19 @@ footer .w{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .p .im{color:var(--or);background:radial-gradient(circle at 50% 42%,rgba(184,255,59,.10),#18181b 62%)}
 .p .im svg{width:84px;height:84px;transition:transform .25s}
 .p:hover .im svg{transform:scale(1.08) rotate(-3deg)}
+/* banner enero */
+.banner{display:block;text-align:center;background:var(--or);color:#0E0E10;font-weight:700;font-size:15px;padding:10px 16px}
+.banner b{text-decoration:underline}
+/* precios */
+.precios{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:880px;margin:0 auto}
+.pc{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:32px;display:flex;flex-direction:column;gap:8px}
+.pc.pro{border:2px solid var(--or);background:linear-gradient(150deg,#16200d,#18181b 60%)}
+.pc .k{font-size:12px;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.08em}
+.pc h3{font-size:32px}
+.pc .monto{font-family:"Barlow Condensed";font-weight:800;font-size:64px;line-height:1}
+.pc .monto small{font-size:22px;color:var(--mu)}
+.pc ul{list-style:none;margin:10px 0 18px;display:grid;gap:8px;flex:1}
+.pc li:before{content:"✓ ";color:var(--ve);font-weight:700}
+.pc .btn{align-self:flex-start}
+@media(max-width:900px){.precios{grid-template-columns:1fr}}
+.feat .f:nth-child(n){min-height:0}
