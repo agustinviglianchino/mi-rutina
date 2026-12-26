@@ -238,3 +238,4 @@ section[id],header[id]{scroll-margin-top:120px}
  .feat2 .f{flex:0 0 84%;scroll-snap-align:center}
  .feat2 .f img{max-height:300px;object-fit:cover;object-position:top}
 }
+.fijo{left:auto;right:16px;width:auto;padding:13px 22px;font-size:15px}
