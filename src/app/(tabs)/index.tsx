@@ -75,6 +75,12 @@ export default function Inicio() {
             : <Pressable onPress={() => router.push("/pro")} style={[s.pill, { backgroundColor: "transparent", borderWidth: 1, borderColor: C.line }]}><Text style={[s.pillT, { color: C.soft }]}>{pro.diasPrueba > 0 ? `${pro.diasPrueba} días gratis` : "Pasate a Pro"}</Text></Pressable>}
         </View>
 
+        {pro.estado !== "activo" && pro.diasPrueba > 0 && pro.diasPrueba <= 3 && (
+          <Pressable onPress={() => router.push("/pro")} style={s.finPrueba} accessibilityRole="button">
+            <Text style={s.finPruebaT}>⏳ {pro.diasPrueba === 1 ? "Mañana termina" : `Te quedan ${pro.diasPrueba} días de`} tu prueba gratis. Pasate a Pro y no pierdas tu racha ›</Text>
+          </Pressable>
+        )}
+
         <Entra i={0}><Text style={s.hola}>{saludo()}{nombre ? `, ${nombre}` : ""} 👋</Text>
         <Text style={s.h1}>{nombre ? "¿Qué hacemos" : "Entrená y comé"}{"\n"}<Text style={{ color: C.acc }}>{nombre ? "hoy?" : "a tu medida."}</Text></Text></Entra>
 
@@ -119,6 +125,8 @@ export default function Inicio() {
 }
 
 const s = StyleSheet.create({
+  finPrueba: { backgroundColor: C.acc, borderRadius: 14, padding: 14, marginBottom: 16 },
+  finPruebaT: { color: C.bg, fontWeight: "800", fontSize: 15, lineHeight: 20 },
   marca: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 26 },
   logo: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", flexDirection: "row" },
   logoT: { color: C.acc, fontFamily: F.titulo, fontSize: 28 },

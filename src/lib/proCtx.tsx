@@ -2,13 +2,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
-import { PRUEBA_DIAS } from "./config";
+import { diasDePrueba } from "./config";
 import { bajarRespaldo, proGuardado, sesionDesdeLink, salir as cerrarSesion, sesionActual, subirRespaldo, verificarPro, type EstadoPro, type Sesion } from "./pro";
 import { useApp } from "./store";
 
 const KP = "plena.primerUso.v1";
 type Ctx = {
-  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; bloqueado: boolean; avisoLink: string;
+  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; totalPrueba: number; bloqueado: boolean; avisoLink: string;
   entro: (s: Sesion) => Promise<void>; revisar: () => Promise<EstadoPro>; salir: () => Promise<void>;
 };
 const Contexto = createContext<Ctx | null>(null);
@@ -71,8 +71,9 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   }, [app.datos, app.listo, sesion, estado]);
 
   const salir = useCallback(async () => { await cerrarSesion(); setSesion(null); setEstado("ninguna"); }, []);
-  const diasPrueba = Math.max(0, PRUEBA_DIAS - Math.floor((Date.now() - primer) / 864e5));
+  const totalPrueba = diasDePrueba(primer);
+  const diasPrueba = Math.max(0, totalPrueba - Math.floor((Date.now() - primer) / 864e5));
   const bloqueado = listo && estado !== "activo" && diasPrueba <= 0;
-  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, bloqueado, avisoLink, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, bloqueado, avisoLink, entro, revisar, salir]);
+  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, entro, revisar, salir]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }
