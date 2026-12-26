@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda Plena Fit · Lo que necesitás para entrenar</title>
+<meta name="description" content="Mancuernas, bandas, suplementos y accesorios elegidos para cada objetivo. Comprás en Mercado Libre, con su envío y su garantía.">
+<meta property="og:title" content="Plena Fit · Tu rutina y tus comidas, armadas por IA">
+<meta property="og:description" content="El primer mes es gratis, sin registrarte. Rutina, comidas y lista del súper según tu objetivo.">
+<meta property="og:image" content="img/1-hoy.webp">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav><div class="w">
+  <a class="logo" href="/"><img src="img/icono.png" alt="">Plena<b>Fit</b></a>
+  <ul><li><a href="/#como">Cómo funciona</a></li><li><a href="/tienda.html">Tienda</a></li><li><a href="/#notas">Notas</a></li><li><a href="/#precio">Precio</a></li></ul>
+  <a class="btn b1" href="/app/">Primer mes gratis</a>
+</div></nav>
+
+<section id="tienda" class="tienda" style="padding-top:56px"><div class="w">
+  <div class="head rv"><span class="chip">🛍️ Tienda Plena</span><h2 style="margin-top:16px">Lo que necesitás <span class="or">para entrenar</span></h2><p class="mu">Elegido para cada objetivo, nada de relleno. Comprás en Mercado Libre, con su envío y su garantía.</p></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+  <p class="aviso">Algunos links son de afiliado: si comprás desde acá, Plena Fit recibe una pequeña comisión y a vos no te cuesta más. Precios y stock los maneja cada vendedor en Mercado Libre.</p>
+
+  <div class="combos">
+    <div class="cb rv"><div class="pr">Combo gym en casa</div><h3>Arrancá sin cuota</h3><ul><li>Mancuernas ajustables</li><li>Bandas elásticas</li><li>Colchoneta</li></ul><a class="btn b1" href="#grid" data-cat="casa">Ver el combo</a></div>
+    <div class="cb rv"><div class="pr">Combo primer mes</div><h3>Si recién empezás</h3><ul><li>Botella de 1 litro</li><li>Guantes de entrenamiento</li><li>Soga de saltar</li></ul><a class="btn b1" href="#grid" data-cat="arranque">Ver el combo</a></div>
+    <div class="cb rv"><div class="pr">Combo músculo</div><h3>Para ganar masa</h3><ul><li>Proteína en polvo</li><li>Creatina</li><li>Shaker</li></ul><a class="btn b1" href="#grid" data-cat="sup">Ver el combo</a></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w"><div class="final rv"><h2>¿Y la rutina?</h2><p>Plena te arma el plan según lo que tengas en casa o en el gimnasio. El primer mes es gratis.</p><a class="btn" href="/app/">Armar mi plan →</a></div></div></section>
+
+<footer><div class="w">
+  <div class="logo"><img src="img/icono.png" alt="">Plena<b>Fit</b></div>
+  <div>Hecho por <a href="https://instagram.com/agustinviglianchino" style="color:var(--tx)">@agustinviglianchino</a> · Plena Fit no da consejo médico.</div>
+</div></footer>
+<script>
+// Productos: en "link" va el link de afiliado de Mercado Libre. Mientras esté vacío, abre la búsqueda en Mercado Libre.
+const CATS=[["todo","Todo"],["casa","Gym en casa"],["arranque","Para arrancar"],["sup","Suplementos"],["acc","Accesorios"]];
+const P=[
+ {c:"casa",e:"🏋️",lv:"Gym en casa",n:"Kit mancuernas + barra · 20 kg",d:"Discos intercambiables: armás mancuernas o barra. Ideal para entrenar en casa.",q:"mancuernas ajustables",link:"https://meli.la/1ZkuxQq"},
+ {c:"casa",e:"🟠",lv:"Gym en casa",n:"Bandas elásticas (set)",d:"Para piernas, glúteos y movilidad. Ocupan nada.",q:"bandas elasticas set entrenamiento",link:"https://meli.la/1ryvcFA",alt:["https://meli.la/22xHqXH"]},
+ {c:"casa",e:"🧘",lv:"Gym en casa",n:"Colchoneta de entrenamiento",d:"Abdominales, estiramientos y piso sin lastimarte.",q:"colchoneta yoga entrenamiento",link:"https://meli.la/2U2rt7t"},
+ {c:"casa",e:"🔔",lv:"Gym en casa",n:"Pesa rusa (kettlebell)",d:"Un solo elemento para todo el cuerpo.",q:"pesa rusa kettlebell",link:"https://meli.la/2Zx331h"},
+ {c:"casa",e:"🛋️",lv:"Gym en casa",n:"Banco plano",d:"Para press de pecho, remo y mil ejercicios más con mancuernas.",q:"banco plano gimnasio",link:"https://meli.la/2JtZPE6",alt:["https://meli.la/15tUDwo"]},
+ {c:"casa",e:"🚪",lv:"Gym en casa",n:"Barra de dominadas",d:"Se pone en el marco de la puerta. Espalda y brazos sin máquinas.",q:"barra dominadas puerta",link:"https://meli.la/1G1KJj8"},
+ {c:"arranque",e:"🧤",lv:"Para arrancar",n:"Guantes de entrenamiento",d:"Mejor agarre y menos callos en la barra.",q:"guantes gimnasio",link:"https://meli.la/2kTcBJt"},
+ {c:"arranque",e:"💧",lv:"Para arrancar",n:"Botella de 1 litro",d:"Para tomar agua de verdad durante el entrenamiento.",q:"botella deportiva 1 litro",link:"https://meli.la/2owyDgU"},
+ {c:"arranque",e:"🪢",lv:"Para arrancar",n:"Soga de saltar",d:"Cardio en 10 minutos, en cualquier lado.",q:"soga saltar crossfit",link:"https://meli.la/2mmM4hU"},
+ {c:"arranque",e:"🧺",lv:"Para arrancar",n:"Bolso deportivo",d:"Con lugar para zapatillas aparte.",q:"bolso deportivo gimnasio",link:"https://meli.la/2KzWEwT",alt:["https://meli.la/1r93Z1K"]},
+ {c:"sup",e:"🥤",lv:"Suplementos",n:"Proteína en polvo",d:"Te ayuda a llegar a la proteína del día que te calcula Plena.",q:"proteina whey",link:"https://meli.la/2xGVfLu",alt:["https://meli.la/1UonYXt","https://meli.la/1Cw6rDx"]},
+ {c:"sup",e:"⚡",lv:"Suplementos",n:"Creatina monohidrato",d:"El suplemento con más estudios a favor.",q:"creatina monohidrato",link:"https://meli.la/2KreZLM",alt:["https://meli.la/1L1A86q"]},
+ {c:"sup",e:"🫙",lv:"Suplementos",n:"Shaker",d:"Para la proteína, sin grumos.",q:"shaker proteina",link:"https://meli.la/1HcLMoE",alt:["https://meli.la/1E5C1PA"]},
+ {c:"acc",e:"⌚",lv:"Accesorios",n:"Reloj / pulsera inteligente",d:"Pasos, pulso, sueño y entrenamientos en tu muñeca.",q:"reloj inteligente deportivo",link:"https://meli.la/2jVUDZa",alt:["https://meli.la/2TH9GKz","https://meli.la/11SteFb"]},
+ {c:"acc",e:"🎧",lv:"Accesorios",n:"Auriculares deportivos",d:"Que no se caigan cuando entrenás.",q:"auriculares bluetooth deportivos",link:"https://meli.la/1R9YDdj",alt:["https://meli.la/2uvFn6r"]},
+ {c:"acc",e:"🧻",lv:"Accesorios",n:"Toalla de microfibra",d:"Seca rápido y ocupa poco en el bolso.",q:"toalla microfibra deportiva",link:""},
+];
+const tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
+const ICO={"🏋️": "<path d=\"M6 24h36\"/><rect x=\"9\" y=\"14\" width=\"5\" height=\"20\" rx=\"1.5\"/><rect x=\"34\" y=\"14\" width=\"5\" height=\"20\" rx=\"1.5\"/><rect x=\"4\" y=\"18\" width=\"5\" height=\"12\" rx=\"1.5\"/><rect x=\"39\" y=\"18\" width=\"5\" height=\"12\" rx=\"1.5\"/>", "🟠": "<path d=\"M10 17c0-4 6-6 14-6s14 2 14 6-6 6-14 6-14-2-14-6z\"/><path d=\"M10 17v14c0 4 6 6 14 6s14-2 14-6V17\"/>", "🧘": "<rect x=\"5\" y=\"20\" width=\"26\" height=\"10\" rx=\"2\"/><circle cx=\"36\" cy=\"25\" r=\"7\"/><circle cx=\"36\" cy=\"25\" r=\"3\"/><path d=\"M31 18h5M31 32h5\"/>", "🔔": "<path d=\"M17 18c0-6 3-9 7-9s7 3 7 9\"/><path d=\"M14 20h20\"/><path d=\"M13 22a13 13 0 1 0 22 0\"/><path d=\"M13 22h22\"/><path d=\"M18 40h12\"/>", "🛋️": "<rect x=\"6\" y=\"18\" width=\"36\" height=\"6\" rx=\"2\"/><path d=\"M12 24v14M36 24v14M8 38h8M32 38h8\"/><path d=\"M14 18v-4h12v4\"/>", "🚪": "<path d=\"M10 42V8h28v34\"/><path d=\"M6 15h36\"/><path d=\"M18 15v6M30 15v6\"/><circle cx=\"24\" cy=\"27\" r=\"3\"/><path d=\"M24 30v8\"/>", "🧤": "<path d=\"M15 40V24l-4-6c-1-2 1-4 3-3l3 4V9a2 2 0 0 1 4 0v10V7a2 2 0 0 1 4 0v12V9a2 2 0 0 1 4 0v11-6a2 2 0 0 1 4 0v14c0 6-3 9-7 12\"/><path d=\"M15 40h14\"/>", "💧": "<path d=\"M20 5h8v5h-8z\"/><path d=\"M19 10h10l3 6v24a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V16z\"/><path d=\"M16 24h16\"/><path d=\"M21 30c1.5 2 4.5 2 6 0\"/>", "🪢": "<rect x=\"6\" y=\"6\" width=\"6\" height=\"12\" rx=\"3\"/><rect x=\"36\" y=\"6\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M9 18c0 22 30 22 30 0\"/>", "🧺": "<rect x=\"5\" y=\"18\" width=\"38\" height=\"20\" rx=\"7\"/><path d=\"M17 18c0-5 3-7 7-7s7 2 7 7\"/><path d=\"M5 26h38\"/><path d=\"M21 26v4h6v-4\"/>", "🥤": "<path d=\"M12 14h24v24a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z\"/><rect x=\"10\" y=\"8\" width=\"28\" height=\"6\" rx=\"2\"/><path d=\"M18 26h12M18 32h8\"/>", "⚡": "<path d=\"M14 12h20v26a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z\"/><rect x=\"12\" y=\"6\" width=\"24\" height=\"6\" rx=\"2\"/><path d=\"M26 18l-6 9h7l-4 9\"/>", "🫙": "<path d=\"M14 16h20l-3 24a3 3 0 0 1-3 2.5h-8a3 3 0 0 1-3-2.5z\"/><path d=\"M13 16h22M15 16l1-6h16l1 6\"/><path d=\"M20 10V6h8v4\"/><path d=\"M16 26h16\"/>", "⌚": "<rect x=\"13\" y=\"14\" width=\"22\" height=\"20\" rx=\"6\"/><path d=\"M17 14l2-9h10l2 9M17 34l2 9h10l2-9\"/><path d=\"M24 19v5l3 3\"/>", "🎧": "<path d=\"M9 30v-6a15 15 0 0 1 30 0v6\"/><rect x=\"6\" y=\"28\" width=\"8\" height=\"12\" rx=\"3\"/><rect x=\"34\" y=\"28\" width=\"8\" height=\"12\" rx=\"3\"/>", "🧻": "<path d=\"M8 14h28a4 4 0 0 1 4 4v20H12a4 4 0 0 1-4-4z\"/><path d=\"M8 14v20M12 38V22a4 4 0 0 0-4-4\"/><path d=\"M18 26h16M18 31h12\"/>"};
+function url(p){return p.link||"https://listado.mercadolibre.com.ar/"+encodeURIComponent(p.q.replace(/ /g,"-"))}
+function show(cat){
+  tabs.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.c===cat));
+  grid.innerHTML="";
+  P.filter(p=>cat==="todo"||p.c===cat).forEach(p=>{
+    const el=document.createElement("div");el.className="p";
+    el.innerHTML='<div class="im"></div><div class="bd"><span class="lv"></span><h4></h4><p></p><a target="_blank" rel="sponsored noopener">Ver en Mercado Libre →</a></div>';
+    el.querySelector(".im").innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICO[p.e]||"")+"</svg>";el.querySelector(".lv").textContent=p.lv;el.querySelector("h4").textContent=p.n;el.querySelector("p").textContent=p.d;el.querySelector("a").href=url(p);
+    if(p.alt&&p.alt.length){const o=document.createElement("div");o.className="alt";o.append("Otras opciones: ");p.alt.forEach((u,i)=>{const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="sponsored noopener";l.textContent="Ver otro modelo"+(p.alt.length>1?" "+(i+1):"");o.append(l)});el.querySelector(".bd").appendChild(o)}
+    grid.appendChild(el);
+  });
+}
+CATS.forEach(([c,t])=>{const b=document.createElement("button");b.className="tab";b.dataset.c=c;b.textContent=t;b.onclick=()=>show(c);tabs.appendChild(b)});
+const q=new URLSearchParams(location.search).get("cat");show(CATS.some(c=>c[0]===q)?q:"todo");
+document.querySelectorAll("[data-cat]").forEach(a=>a.addEventListener("click",()=>show(a.dataset.cat)));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

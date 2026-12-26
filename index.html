@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plena Fit · Tu rutina y tus comidas, armadas por IA. Primer mes gratis.</title>
+<title>Plena Fit · Tu rutina y tus comidas, a tu medida. Primer mes gratis.</title>
 <meta name="description" content="Respondé 2 minutos de preguntas y Plena te arma la rutina de gimnasio, las comidas y la lista del súper según tu objetivo. El primer mes es gratis, sin registrarte. Y todo lo que necesitás para entrenar, elegido para vos.">
-<meta property="og:title" content="Plena Fit · Tu rutina y tus comidas, armadas por IA">
+<meta property="og:title" content="Plena Fit · Tu rutina y tus comidas, a tu medida">
 <meta property="og:description" content="El primer mes es gratis, sin registrarte. Rutina, comidas y lista del súper según tu objetivo.">
-<meta property="og:image" content="img/1-hoy.webp">
+<meta property="og:image" content="https://plenafit.com.ar/img/7-inicio.webp">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,29 +15,35 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="banner" id="banner" href="/app/" hidden>🥴 ¿Te pasaste en las fiestas? Arrancá enero con tu plan · <b>Primer mes gratis →</b></a>
+<script>if(Date.now()<Date.parse("2027-02-01T03:00:00Z"))document.getElementById("banner").hidden=false</script>
 
 <nav><div class="w">
   <a class="logo" href="#"><img src="img/icono.png" alt="">Plena<b>Fit</b></a>
-  <ul><li><a href="#como">Cómo funciona</a></li><li><a href="#tienda">Tienda</a></li><li><a href="#notas">Notas</a></li><li><a href="#faq">Preguntas</a></li></ul>
+  <ul><li><a href="#como">Cómo funciona</a></li><li><a href="#nuevo">Funciones</a></li><li><a href="#precio">Precio</a></li><li><a href="/tienda.html">Tienda</a></li><li><a href="#notas">Notas</a></li></ul>
   <a class="btn b1" href="/app/">Primer mes gratis</a>
 </div></nav>
 
 <header class="hero"><div class="w">
   <div>
-    <span class="chip">⚡ Lanzamiento: primer mes gratis · sin registrarte</span>
-    <h1 style="margin-top:20px">Tu rutina y tus comidas, <span class="or">armadas por IA.</span></h1>
-    <p class="lead">Contestás unas preguntas en 2 minutos y Plena te arma el plan de gimnasio, el menú de la semana y la lista del súper, según tu objetivo, tu nivel y tu deporte.</p>
-    <div class="ctas">
-      <a class="btn b1" href="/app/">Armar mi plan →</a>
-      <a class="btn b2" href="#como">Ver cómo funciona</a>
+    <span class="chip">⚡ Lanzamiento: primer mes gratis · sin tarjeta</span>
+    <h1 style="margin-top:20px">Tu rutina y tus comidas, <span class="or">a tu medida.</span></h1>
+    <p class="lead">Contestás unas preguntas en 2 minutos y Plena te arma el plan de gimnasio (o de casa), el menú de la semana y la lista del súper.</p>
+    <p class="pick-t">¿Qué querés lograr?</p>
+    <div class="pick">
+      <a href="/app/bienvenida?obj=musculo&nivel=1"><span>🌱</span>Empezar de cero</a>
+      <a href="/app/bienvenida?obj=grasa"><span>🔥</span>Bajar de peso</a>
+      <a href="/app/bienvenida?obj=musculo"><span>🍑</span>Tonificar y glúteos</a>
+      <a href="/app/bienvenida?obj=fuerza"><span>💪</span>Ganar fuerza</a>
     </div>
-    <div class="trust"><span>Te dice con cuánto peso arrancar</span><span>Video de cada ejercicio</span><span>Funciona en el celu</span></div>
+    <a class="ver-ej" href="#ejemplo">o mirá primero un plan de ejemplo ↓</a>
+    <div class="trust"><span>Sin descargar nada</span><span>Te dice con cuánto peso arrancar</span><span>La cámara corrige tu técnica</span></div>
   </div>
   <div class="phones">
-    <div class="ph a"><img src="img/5-comida.webp" alt="Plan de comidas en Plena"></div>
+    <div class="ph a"><img src="img/7-inicio.webp" alt="Inicio de Plena con tu semana y tu racha"></div>
     <div class="ph b"><img src="img/1-hoy.webp" alt="Rutina del día en Plena"></div>
-    <div class="tag t1">🏋️ Press banca · 4×10<small>Arrancá con 30 kg</small></div>
-    <div class="tag t2">🛒 Lista del súper<small>Lista para la semana</small></div>
+    <div class="tag t1">📷 Revisá tu técnica<small>La cámara cuenta tus reps</small></div>
+    <div class="tag t2">🔥 Tu racha<small>Cumplí la semana y sumá medallas</small></div>
   </div>
 </div></header>
 
@@ -47,39 +53,81 @@
 </div></div>
 
 <section id="como"><div class="w">
-  <div class="head rv"><span class="chip">Cómo funciona</span><h2 style="margin-top:16px">De cero a tu plan <span class="or">en 3 pasos</span></h2></div>
+  <div class="head rv"><span class="chip">Cómo se usa</span><h2 style="margin-top:16px">Sin descargar nada. <span class="or">Listo en 2 minutos.</span></h2></div>
   <div class="pasos">
-    <div class="paso rv"><div class="n">01</div><h3>Contás quién sos</h3><p class="mu">Objetivo, nivel, días que podés entrenar, deporte, si vas al gimnasio o entrenás en casa.</p></div>
-    <div class="paso rv"><div class="n">02</div><h3>La IA arma tu plan</h3><p class="mu">Rutina por día con series, repeticiones y el peso para arrancar. Comidas con cantidades simples: unidades, cucharadas o gramos.</p></div>
-    <div class="paso rv"><div class="n">03</div><h3>Entrenás y progresás</h3><p class="mu">Anotás lo que hiciste y la app te sube el peso cuando corresponde. Si cambia tu objetivo, la rearmás en un minuto.</p></div>
+    <div class="paso rv"><div class="n">01</div><h3>Elegís tu objetivo</h3><p class="mu">Contestás unas preguntas: objetivo, nivel, días que podés, si vas al gimnasio o entrenás en casa.</p></div>
+    <div class="paso rv"><div class="n">02</div><h3>La sumás a tu celu</h3><p class="mu">Se abre en el navegador. Tocás “Agregar a pantalla de inicio” y queda como una app más, con su ícono.</p></div>
+    <div class="paso rv"><div class="n">03</div><h3>Entrenás y progresás</h3><p class="mu">Anotás lo que hiciste y Plena te sube el peso cuando corresponde. Si cambia tu objetivo, la rearmás en un minuto.</p></div>
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="w">
-  <div class="feat">
-    <div class="f rv"><div><div class="ico">🎥</div><h3>Cómo se hace cada ejercicio</h3><p class="mu">Tocás el ejercicio y ves la técnica. Sin dudas en el gimnasio.</p></div><img src="img/2-ejercicio.webp" alt=""></div>
-    <div class="f rv"><div><div class="ico">🥗</div><h3>Comidas según tu objetivo</h3><p class="mu">Calorías y proteínas calculadas para vos, en porciones que entendés.</p></div><img src="img/5-comida.webp" alt=""></div>
-    <div class="f rv"><div><div class="ico">🛒</div><h3>La lista del súper, lista</h3><p class="mu">Todo lo de la semana en una lista. Vas, comprás y listo.</p></div><img src="img/6-menu.webp" alt=""></div>
-    <div class="f rv"><div><div class="ico">📈</div><h3>Te dice cuándo subir el peso</h3><p class="mu">Arrancás con un peso pensado para vos y la app lo ajusta según cómo te fue.</p></div><img src="img/1-hoy.webp" alt=""></div>
+<section id="nuevo" style="padding-top:0"><div class="w">
+  <div class="head rv"><span class="chip">Lo que la hace distinta</span><h2 style="margin-top:16px">No es una rutina en un PDF. <span class="or">Te acompaña.</span></h2></div>
+  <div class="feat feat2">
+    <div class="f rv"><div><div class="ico">📷</div><h3>La cámara corrige tu técnica</h3><p class="mu">Apoyás el celu, hacés el ejercicio y te cuenta las repeticiones y te avisa en voz alta qué corregir. El video no sale de tu celular.</p></div><img src="img/f-tecnica.webp" alt="Revisá tu técnica con la cámara"></div>
+    <div class="f rv"><div><div class="ico">🔥</div><h3>Racha y medallas</h3><p class="mu">Cumplís tus días de la semana, prendés el fuego y desbloqueás medallas. Las ganas de no cortar la racha te llevan al gimnasio.</p></div><img src="img/f-racha.webp" alt="Tu semana y tu racha"></div>
+    <div class="f rv"><div><div class="ico">📏</div><h3>Medidas y fotos de progreso</h3><p class="mu">Anotás peso, cintura, brazos y piernas una vez por semana, y ves los cambios aunque la balanza no se mueva.</p></div><img src="img/f-medidas.webp" alt="Tus medidas y tu progreso"></div>
+    <div class="f rv"><div><div class="ico">🏆</div><h3>Desafíos de 30 días</h3><p class="mu">100 flexiones, abdomen firme, piernas y glúteos: un objetivo, 30 días, un poquito más cada día.</p></div><img src="img/f-desafios.webp" alt="Desafíos de 30 días"></div>
+    <div class="f rv"><div><div class="ico">🥗</div><h3>Calorías y comidas para vos</h3><p class="mu">Calcula cuánto comer según tu objetivo, te arma el menú de la semana y la lista del súper, en porciones que entendés.</p></div><img src="img/f-comida.webp" alt="Tu plan de comidas"></div>
+    <div class="f rv"><div><div class="ico">📈</div><h3>Te dice cuándo subir el peso</h3><p class="mu">Arrancás con un peso pensado para vos y la app lo ajusta según cómo te fue. Con el video de cada ejercicio.</p></div><img src="img/f-hoy.webp" alt="Tu rutina del día"></div>
   </div>
+</div></section>
+
+<section id="ejemplo"><div class="w">
+  <div class="head rv"><span class="chip">Plan de ejemplo</span><h2 style="margin-top:16px">Así se ve <span class="or">tu semana</span></h2><p class="mu">Un plan real que armó Plena para alguien que recién empieza, va al gimnasio 3 días y quiere ganar músculo. El tuyo sale según tus respuestas.</p></div>
+  <div class="ej rv">
+    <div class="ej-tabs" role="tablist"><button class="on" data-d="0">Lunes</button><button data-d="1">Miércoles</button><button data-d="2">Viernes</button></div>
+    <div class="ej-dia" data-d="0"><h3>Cuerpo completo A</h3><table class="tabla"><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr>
+      <tr><td>Sentadilla goblet</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Press de pecho con mancuernas</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Remo con mancuerna</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Peso muerto rumano con mancuernas</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Plancha frontal</td><td>2 × 30–40 s</td><td>60 s</td></tr></table></div>
+    <div class="ej-dia" data-d="1" hidden><h3>Cuerpo completo B</h3><table class="tabla"><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr>
+      <tr><td>Puente de glúteos</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Press de hombros con mancuernas</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Jalón al pecho</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Subida al cajón</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Elevación de gemelos</td><td>2 × 10–15</td><td>60 s</td></tr><tr><td>Plancha lateral</td><td>2 × 30–40 s</td><td>60 s</td></tr></table></div>
+    <div class="ej-dia" data-d="2" hidden><h3>Cuerpo completo C</h3><table class="tabla"><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr>
+      <tr><td>Zancada hacia atrás</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Flexiones</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Remo en polea sentado</td><td>3 × 8–12</td><td>90 s</td></tr><tr><td>Curl de bíceps</td><td>2 × 10–15</td><td>60 s</td></tr><tr><td>Tríceps en polea</td><td>2 × 10–15</td><td>60 s</td></tr><tr><td>Dead bug</td><td>2 × 10–15</td><td>60 s</td></tr></table></div>
+    <p class="mu" style="font-size:14px">En la app, cada ejercicio trae su video, el peso para arrancar y la entrada en calor del día.</p>
+    <a class="btn b1" href="/app/bienvenida">Armar el mío →</a>
+  </div>
+</div></section>
+
+<section class="calc-s"><div class="w">
+  <div class="calc">
+    <div><span class="chip chip-d">Calculadora gratis</span><h2 style="margin-top:16px">¿Cuántas calorías <span class="sub">necesitás?</span></h2><p>Cargá tus datos y te decimos al toque cuánto comer para bajar, mantener o subir. Con la fórmula de Mifflin-St Jeor.</p></div>
+    <form id="calc" class="calc-f" onsubmit="return false">
+      <div class="seg" id="sx"><button type="button" class="on" data-v="h">Hombre</button><button type="button" data-v="m">Mujer</button></div>
+      <div class="cf3"><label>Edad<input id="ce" type="number" inputmode="numeric" min="15" max="90" placeholder="30"></label><label>Peso (kg)<input id="cp" type="number" inputmode="decimal" min="35" max="250" placeholder="70"></label><label>Altura (cm)<input id="ca" type="number" inputmode="numeric" min="130" max="220" placeholder="170"></label></div>
+      <label>Actividad<select id="cx"><option value="1.2">Casi no hago ejercicio</option><option value="1.375" selected>Entreno 1 a 3 días</option><option value="1.55">Entreno 3 a 5 días</option><option value="1.725">Entreno casi todos los días</option></select></label>
+      <div class="res" id="res"><div><small>Para bajar</small><b id="rb">–</b></div><div><small>Para mantener</small><b id="rm">–</b></div><div><small>Para subir</small><b id="rs">–</b></div></div>
+      <p class="calc-n">Calorías por día, aproximadas. Bajar: 500 menos; subir: 300 más. <a href="notas/calorias-para-bajar.html">Cómo se calcula</a></p>
+      <a class="btn" href="/app/bienvenida">Armá tu menú con estas calorías →</a>
+    </form>
+  </div>
+</div></section>
+
+<section id="precio"><div class="w">
+  <div class="head rv"><span class="chip">Precio</span><h2 style="margin-top:16px">Probala gratis. <span class="or">Seguí si te sirve.</span></h2></div>
+  <div class="precios">
+    <div class="pc rv"><span class="k">Lanzamiento</span><h3>Primer mes</h3><div class="monto">$0</div><p class="mu">Para los que empiezan antes del 31 de enero.</p>
+      <ul><li>Todo incluido, sin límites</li><li>Sin registrarte</li><li>Sin tarjeta</li></ul><a class="btn b2" href="/app/">Empezar gratis</a></div>
+    <div class="pc pro rv"><span class="k">Después</span><h3>Plena Pro</h3><div class="monto">$6.990<small> / mes</small></div><p class="mu">Con Mercado Pago. Cancelás cuando quieras.</p>
+      <ul><li>Rutina, comidas y lista del súper</li><li>Cámara de técnica, racha y medallas</li><li>Medidas, fotos y desafíos de 30 días</li><li>Copia de tus datos en tu cuenta</li></ul><a class="btn b1" href="/app/">Armar mi plan →</a></div>
+  </div>
+  <p class="aviso" style="text-align:center">Si no te suscribís, no se te cobra nada.</p>
 </div></section>
 
 <section id="tienda" class="tienda"><div class="w">
   <div class="head rv"><span class="chip">🛍️ Tienda Plena</span><h2 style="margin-top:16px">Lo que necesitás <span class="or">para entrenar</span></h2><p class="mu">Elegido para cada objetivo, nada de relleno. Comprás en Mercado Libre, con su envío y su garantía.</p></div>
-  <div class="tabs" id="tabs"></div>
-  <div class="grid" id="grid"></div>
-  <p class="aviso">Algunos links son de afiliado: si comprás desde acá, Plena Fit recibe una pequeña comisión y a vos no te cuesta más. Precios y stock los maneja cada vendedor en Mercado Libre.</p>
-
-  <div class="combos">
-    <div class="cb rv"><div class="pr">Combo gym en casa</div><h3>Arrancá sin cuota</h3><ul><li>Mancuernas ajustables</li><li>Bandas elásticas</li><li>Colchoneta</li></ul><a class="btn b1" href="#tienda" data-cat="casa">Ver el combo</a></div>
-    <div class="cb rv"><div class="pr">Combo primer mes</div><h3>Si recién empezás</h3><ul><li>Botella de 1 litro</li><li>Guantes de entrenamiento</li><li>Toalla de microfibra</li></ul><a class="btn b1" href="#tienda" data-cat="arranque">Ver el combo</a></div>
-    <div class="cb rv"><div class="pr">Combo músculo</div><h3>Para ganar masa</h3><ul><li>Proteína en polvo</li><li>Creatina</li><li>Shaker</li></ul><a class="btn b1" href="#tienda" data-cat="sup">Ver el combo</a></div>
+  <div class="combos" style="margin-top:0">
+    <div class="cb rv"><div class="pr">Combo gym en casa</div><h3>Arrancá sin cuota</h3><ul><li>Mancuernas ajustables</li><li>Bandas elásticas</li><li>Colchoneta</li></ul><a class="btn b1" href="/tienda.html?cat=casa">Ver el combo</a></div>
+    <div class="cb rv"><div class="pr">Combo primer mes</div><h3>Si recién empezás</h3><ul><li>Botella de 1 litro</li><li>Guantes de entrenamiento</li><li>Soga de saltar</li></ul><a class="btn b1" href="/tienda.html?cat=arranque">Ver el combo</a></div>
+    <div class="cb rv"><div class="pr">Combo músculo</div><h3>Para ganar masa</h3><ul><li>Proteína en polvo</li><li>Creatina</li><li>Shaker</li></ul><a class="btn b1" href="/tienda.html?cat=sup">Ver el combo</a></div>
   </div>
+  <p style="text-align:center;margin-top:28px"><a class="btn b2" href="/tienda.html">Ver toda la tienda →</a></p>
 </div></section>
 
 <section id="notas"><div class="w">
-  <div class="head rv"><span class="chip">📚 Notas</span><h2 style="margin-top:16px">Antes de comprar, <span class="or">leé esto</span></h2></div>
+  <div class="head rv"><span class="chip">📚 Notas</span><h2 style="margin-top:16px">Para entrenar <span class="or">con la cabeza</span></h2></div>
   <div class="notas">
+    <a class="nt rv" href="notas/volver-despues-de-las-fiestas.html"><span class="k">Enero</span><h3>Cómo volver al gimnasio después de las fiestas</h3><p class="mu">Qué perdiste (menos de lo que creés) y cómo arrancar sin lastimarte.</p></a>
+    <a class="nt rv" href="notas/calorias-para-bajar.html"><span class="k">Comida</span><h3>Cuántas calorías necesitás para bajar de peso</h3><p class="mu">Cómo se calcula, cuánto bajar por semana y por qué no conviene comer de menos.</p></a>
     <a class="nt rv" href="notas/pesas-para-empezar.html"><span class="k">Equipamiento</span><h3>Qué pesas comprar si recién empezás</h3><p class="mu">Fijas o ajustables, cuántos kilos y por qué conviene arrancar con poco.</p></a>
     <a class="nt rv" href="notas/creatina.html"><span class="k">Suplementos</span><h3>Creatina: qué hace y qué no</h3><p class="mu">Lo que dicen los estudios, sin vender humo.</p></a>
     <a class="nt rv" href="notas/gym-en-casa.html"><span class="k">En casa</span><h3>Tu gym en casa con poca plata</h3><p class="mu">Los tres elementos que te dan para entrenar todo el cuerpo.</p></a>
@@ -101,6 +149,9 @@
 <section id="faq" style="padding-top:0"><div class="w" style="max-width:820px">
   <div class="head rv"><h2>Preguntas</h2></div>
   <details><summary>¿Es gratis?</summary><p>Por el lanzamiento, el primer mes sí (para los que empiezan antes del 31 de enero), con todo incluido y sin registrarte ni poner una tarjeta. Después, para seguir usándola, está Plena Pro: $6.990 por mes con Mercado Pago. Lo cancelás cuando quieras y no se te cobra nada si no te suscribís.</p></details>
+  <details><summary>¿Qué pasa cuando termina el mes gratis?</summary><p>Nada, si no hacés nada. La app te avisa unos días antes y elegís si te pasás a Pro. No te pedimos tarjeta para la prueba, así que no se te cobra solo.</p></details>
+  <details><summary>¿Cómo cancelo Plena Pro?</summary><p>Entrás a Mercado Pago → Tu perfil → Suscripciones y la cancelás. Seguís siendo Pro hasta que termine el mes que pagaste.</p></details>
+  <details><summary>¿Tengo que descargar algo?</summary><p>No. Plena se abre en el navegador del celu. Si querés tenerla como una app, tocá “Agregar a pantalla de inicio” y queda con su ícono. Pronto también va a estar en Google Play.</p></details>
   <details><summary>¿Reemplaza a un profesor o a un nutricionista?</summary><p>No. Es una guía para entrenar y comer mejor. Si tenés una lesión, una enfermedad o un objetivo médico, consultá con un profesional.</p></details>
   <details><summary>¿Sirve si entreno en casa?</summary><p>Sí. Le decís qué tenés (mancuernas, bandas o nada) y arma la rutina con eso.</p></details>
   <details><summary>¿Dónde se guardan mis datos?</summary><p>En tu propio celular. Si te hacés Pro, también se guarda una copia en tu cuenta, para que no pierdas nada si cambiás de teléfono.</p></details>
@@ -109,47 +160,18 @@
 
 <footer><div class="w">
   <div class="logo"><img src="img/icono.png" alt="">Plena<b>Fit</b></div>
-  <div>Hecho por <a href="https://instagram.com/agustinviglianchino" style="color:var(--tx)">@agustinviglianchino</a> · Plena Fit no da consejo médico.</div>
+  <div>Seguinos en Instagram: <a href="https://instagram.com/plenafitok" style="color:var(--or);font-weight:700">@plenafitok</a> · Hecho por <a href="https://instagram.com/agustinviglianchino" style="color:var(--tx)">@agustinviglianchino</a> · Plena Fit no da consejo médico.</div>
 </div></footer>
 
 <script>
-// Productos: en "link" va el link de afiliado de Mercado Libre. Mientras esté vacío, abre la búsqueda en Mercado Libre.
-const CATS=[["todo","Todo"],["casa","Gym en casa"],["arranque","Para arrancar"],["sup","Suplementos"],["acc","Accesorios"]];
-const P=[
- {c:"casa",e:"🏋️",lv:"Gym en casa",n:"Kit mancuernas + barra · 20 kg",d:"Discos intercambiables: armás mancuernas o barra. Ideal para entrenar en casa.",q:"mancuernas ajustables",link:"https://meli.la/1ZkuxQq"},
- {c:"casa",e:"🟠",lv:"Gym en casa",n:"Bandas elásticas (set)",d:"Para piernas, glúteos y movilidad. Ocupan nada.",q:"bandas elasticas set entrenamiento",link:"https://meli.la/1ryvcFA",alt:["https://meli.la/22xHqXH"]},
- {c:"casa",e:"🧘",lv:"Gym en casa",n:"Colchoneta de entrenamiento",d:"Abdominales, estiramientos y piso sin lastimarte.",q:"colchoneta yoga entrenamiento",link:"https://meli.la/2U2rt7t"},
- {c:"casa",e:"🔔",lv:"Gym en casa",n:"Pesa rusa (kettlebell)",d:"Un solo elemento para todo el cuerpo.",q:"pesa rusa kettlebell",link:"https://meli.la/2Zx331h"},
- {c:"casa",e:"🛋️",lv:"Gym en casa",n:"Banco plano",d:"Para press de pecho, remo y mil ejercicios más con mancuernas.",q:"banco plano gimnasio",link:"https://meli.la/2JtZPE6",alt:["https://meli.la/15tUDwo"]},
- {c:"casa",e:"🚪",lv:"Gym en casa",n:"Barra de dominadas",d:"Se pone en el marco de la puerta. Espalda y brazos sin máquinas.",q:"barra dominadas puerta",link:"https://meli.la/1G1KJj8"},
- {c:"arranque",e:"🧤",lv:"Para arrancar",n:"Guantes de entrenamiento",d:"Mejor agarre y menos callos en la barra.",q:"guantes gimnasio",link:"https://meli.la/2kTcBJt"},
- {c:"arranque",e:"💧",lv:"Para arrancar",n:"Botella de 1 litro",d:"Para tomar agua de verdad durante el entrenamiento.",q:"botella deportiva 1 litro",link:"https://meli.la/2owyDgU"},
- {c:"arranque",e:"🪢",lv:"Para arrancar",n:"Soga de saltar",d:"Cardio en 10 minutos, en cualquier lado.",q:"soga saltar crossfit",link:"https://meli.la/2mmM4hU"},
- {c:"arranque",e:"🧺",lv:"Para arrancar",n:"Bolso deportivo",d:"Con lugar para zapatillas aparte.",q:"bolso deportivo gimnasio",link:"https://meli.la/2KzWEwT",alt:["https://meli.la/1r93Z1K"]},
- {c:"sup",e:"🥤",lv:"Suplementos",n:"Proteína en polvo",d:"Te ayuda a llegar a la proteína del día que te calcula Plena.",q:"proteina whey",link:"https://meli.la/2xGVfLu",alt:["https://meli.la/1UonYXt","https://meli.la/1Cw6rDx"]},
- {c:"sup",e:"⚡",lv:"Suplementos",n:"Creatina monohidrato",d:"El suplemento con más estudios a favor.",q:"creatina monohidrato",link:"https://meli.la/2KreZLM",alt:["https://meli.la/1L1A86q"]},
- {c:"sup",e:"🫙",lv:"Suplementos",n:"Shaker",d:"Para la proteína, sin grumos.",q:"shaker proteina",link:"https://meli.la/1HcLMoE",alt:["https://meli.la/1E5C1PA"]},
- {c:"acc",e:"⌚",lv:"Accesorios",n:"Reloj / pulsera inteligente",d:"Pasos, pulso, sueño y entrenamientos en tu muñeca.",q:"reloj inteligente deportivo",link:"https://meli.la/2jVUDZa",alt:["https://meli.la/2TH9GKz","https://meli.la/11SteFb"]},
- {c:"acc",e:"🎧",lv:"Accesorios",n:"Auriculares deportivos",d:"Que no se caigan cuando entrenás.",q:"auriculares bluetooth deportivos",link:"https://meli.la/1R9YDdj",alt:["https://meli.la/2uvFn6r"]},
- {c:"acc",e:"🧻",lv:"Accesorios",n:"Toalla de microfibra",d:"Seca rápido y ocupa poco en el bolso.",q:"toalla microfibra deportiva",link:""},
-];
-const tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
-const ICO={"🏋️": "<path d=\"M6 24h36\"/><rect x=\"9\" y=\"14\" width=\"5\" height=\"20\" rx=\"1.5\"/><rect x=\"34\" y=\"14\" width=\"5\" height=\"20\" rx=\"1.5\"/><rect x=\"4\" y=\"18\" width=\"5\" height=\"12\" rx=\"1.5\"/><rect x=\"39\" y=\"18\" width=\"5\" height=\"12\" rx=\"1.5\"/>", "🟠": "<path d=\"M10 17c0-4 6-6 14-6s14 2 14 6-6 6-14 6-14-2-14-6z\"/><path d=\"M10 17v14c0 4 6 6 14 6s14-2 14-6V17\"/>", "🧘": "<rect x=\"5\" y=\"20\" width=\"26\" height=\"10\" rx=\"2\"/><circle cx=\"36\" cy=\"25\" r=\"7\"/><circle cx=\"36\" cy=\"25\" r=\"3\"/><path d=\"M31 18h5M31 32h5\"/>", "🔔": "<path d=\"M17 18c0-6 3-9 7-9s7 3 7 9\"/><path d=\"M14 20h20\"/><path d=\"M13 22a13 13 0 1 0 22 0\"/><path d=\"M13 22h22\"/><path d=\"M18 40h12\"/>", "🛋️": "<rect x=\"6\" y=\"18\" width=\"36\" height=\"6\" rx=\"2\"/><path d=\"M12 24v14M36 24v14M8 38h8M32 38h8\"/><path d=\"M14 18v-4h12v4\"/>", "🚪": "<path d=\"M10 42V8h28v34\"/><path d=\"M6 15h36\"/><path d=\"M18 15v6M30 15v6\"/><circle cx=\"24\" cy=\"27\" r=\"3\"/><path d=\"M24 30v8\"/>", "🧤": "<path d=\"M15 40V24l-4-6c-1-2 1-4 3-3l3 4V9a2 2 0 0 1 4 0v10V7a2 2 0 0 1 4 0v12V9a2 2 0 0 1 4 0v11-6a2 2 0 0 1 4 0v14c0 6-3 9-7 12\"/><path d=\"M15 40h14\"/>", "💧": "<path d=\"M20 5h8v5h-8z\"/><path d=\"M19 10h10l3 6v24a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V16z\"/><path d=\"M16 24h16\"/><path d=\"M21 30c1.5 2 4.5 2 6 0\"/>", "🪢": "<rect x=\"6\" y=\"6\" width=\"6\" height=\"12\" rx=\"3\"/><rect x=\"36\" y=\"6\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M9 18c0 22 30 22 30 0\"/>", "🧺": "<rect x=\"5\" y=\"18\" width=\"38\" height=\"20\" rx=\"7\"/><path d=\"M17 18c0-5 3-7 7-7s7 2 7 7\"/><path d=\"M5 26h38\"/><path d=\"M21 26v4h6v-4\"/>", "🥤": "<path d=\"M12 14h24v24a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z\"/><rect x=\"10\" y=\"8\" width=\"28\" height=\"6\" rx=\"2\"/><path d=\"M18 26h12M18 32h8\"/>", "⚡": "<path d=\"M14 12h20v26a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z\"/><rect x=\"12\" y=\"6\" width=\"24\" height=\"6\" rx=\"2\"/><path d=\"M26 18l-6 9h7l-4 9\"/>", "🫙": "<path d=\"M14 16h20l-3 24a3 3 0 0 1-3 2.5h-8a3 3 0 0 1-3-2.5z\"/><path d=\"M13 16h22M15 16l1-6h16l1 6\"/><path d=\"M20 10V6h8v4\"/><path d=\"M16 26h16\"/>", "⌚": "<rect x=\"13\" y=\"14\" width=\"22\" height=\"20\" rx=\"6\"/><path d=\"M17 14l2-9h10l2 9M17 34l2 9h10l2-9\"/><path d=\"M24 19v5l3 3\"/>", "🎧": "<path d=\"M9 30v-6a15 15 0 0 1 30 0v6\"/><rect x=\"6\" y=\"28\" width=\"8\" height=\"12\" rx=\"3\"/><rect x=\"34\" y=\"28\" width=\"8\" height=\"12\" rx=\"3\"/>", "🧻": "<path d=\"M8 14h28a4 4 0 0 1 4 4v20H12a4 4 0 0 1-4-4z\"/><path d=\"M8 14v20M12 38V22a4 4 0 0 0-4-4\"/><path d=\"M18 26h16M18 31h12\"/>"};
-function url(p){return p.link||"https://listado.mercadolibre.com.ar/"+encodeURIComponent(p.q.replace(/ /g,"-"))}
-function show(cat){
-  tabs.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.c===cat));
-  grid.innerHTML="";
-  P.filter(p=>cat==="todo"||p.c===cat).forEach(p=>{
-    const el=document.createElement("div");el.className="p";
-    el.innerHTML='<div class="im"></div><div class="bd"><span class="lv"></span><h4></h4><p></p><a target="_blank" rel="sponsored noopener">Ver en Mercado Libre →</a></div>';
-    el.querySelector(".im").innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICO[p.e]||"")+"</svg>";el.querySelector(".lv").textContent=p.lv;el.querySelector("h4").textContent=p.n;el.querySelector("p").textContent=p.d;el.querySelector("a").href=url(p);
-    if(p.alt&&p.alt.length){const o=document.createElement("div");o.className="alt";o.append("Otras opciones: ");p.alt.forEach((u,i)=>{const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="sponsored noopener";l.textContent="Opción "+(i+2);o.append(l)});el.querySelector(".bd").appendChild(o)}
-    grid.appendChild(el);
-  });
-}
-CATS.forEach(([c,t])=>{const b=document.createElement("button");b.className="tab";b.dataset.c=c;b.textContent=t;b.onclick=()=>show(c);tabs.appendChild(b)});
-show("todo");
-document.querySelectorAll("[data-cat]").forEach(a=>a.addEventListener("click",()=>show(a.dataset.cat)));
+document.querySelectorAll(".ej-tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".ej-tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".ej-dia").forEach(d=>d.hidden=d.dataset.d!==b.dataset.d)});
+(function(){let sx="h";const $=i=>document.getElementById(i),f=n=>Math.round(n/10)*10;
+document.querySelectorAll("#sx button").forEach(b=>b.onclick=()=>{sx=b.dataset.v;document.querySelectorAll("#sx button").forEach(x=>x.classList.toggle("on",x===b));calc()});
+function calc(){const e=+$("ce").value,p=+$("cp").value,a=+$("ca").value,x=+$("cx").value;
+ if(!(e>=15&&e<=90&&p>=35&&p<=250&&a>=130&&a<=220)){["rb","rm","rs"].forEach(i=>$(i).textContent="–");return}
+ const r=10*p+6.25*a-5*e+(sx==="h"?5:-161),m=r*x,fmt=n=>f(n).toLocaleString("es-AR");
+ $("rb").textContent=fmt(Math.max(m-500,sx==="h"?1500:1200));$("rm").textContent=fmt(m);$("rs").textContent=fmt(m+300)}
+["ce","cp","ca","cx"].forEach(i=>$(i).addEventListener("input",calc))})();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 </script>
