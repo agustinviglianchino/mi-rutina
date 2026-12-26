@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2612">
+<link rel="stylesheet" href="style.css?v=2612c">
 </head>
 <body>
 <a class="banner" id="banner" href="/app/" hidden>🥴 ¿Te pasaste en las fiestas? Arrancá enero con tu plan · <b>Primer mes gratis →</b></a>
@@ -20,7 +20,7 @@
 
 <nav><div class="w">
   <a class="logo" href="#"><img src="img/icono.png" alt="">Plena<b>Fit</b></a>
-  <ul><li><a href="#como">Cómo funciona</a></li><li><a href="#nuevo">Funciones</a></li><li><a href="#precio">Precio</a></li><li><a href="/tienda.html">Tienda</a></li><li><a href="#notas">Notas</a></li></ul>
+  <ul><li><a href="#ejemplo">Plan</a></li><li><a href="#nuevo">Funciones</a></li><li><a href="#precio">Precio</a></li><li><a href="/tienda.html">Tienda</a></li><li><a href="#notas">Notas</a></li></ul>
   <a class="btn b1" href="/app/">Primer mes gratis</a>
 </div></nav>
 
@@ -71,6 +71,7 @@
 
 <section id="nuevo" style="padding-top:0"><div class="w">
   <div class="head rv"><span class="chip">Lo que la hace distinta</span><h2 style="margin-top:16px">No es una rutina en un PDF. <span class="or">Te acompaña.</span></h2></div>
+  <p class="desliza">Deslizá para ver más →</p>
   <div class="feat feat2">
     <div class="f rv"><div><div class="ico">📷</div><h3>La cámara corrige tu técnica</h3><p class="mu">Apoyás el celu, hacés el ejercicio y te cuenta las repeticiones y te avisa en voz alta qué corregir. El video no sale de tu celular.</p></div><img src="img/f-tecnica.webp" alt="Revisá tu técnica con la cámara"></div>
     <div class="f rv"><div><div class="ico">🔥</div><h3>Racha y medallas</h3><p class="mu">Cumplís tus días de la semana, prendés el fuego y desbloqueás medallas. Las ganas de no cortar la racha te llevan al gimnasio.</p></div><img src="img/f-racha.webp" alt="Tu semana y tu racha"></div>
@@ -98,10 +99,10 @@
 
 <section class="calc-s"><div class="w">
   <div class="calc">
-    <div><span class="chip chip-d">Calculadora gratis</span><h2 style="margin-top:16px">¿Cuántas calorías <span class="sub">necesitás?</span></h2><p>Cargá tus datos y te decimos al toque cuánto comer para bajar, mantener o subir. Con la fórmula de Mifflin-St Jeor.</p><img class="calc-img" src="img/p-comida.webp" alt="Plato de pollo, arroz y ensalada con el celular al lado" loading="lazy"></div>
+    <div><span class="chip chip-d">Calculadora gratis</span><h2 style="margin-top:16px">¿Cuántas calorías <span class="sub">necesitás?</span></h2><p>Cargá tus datos y te decimos al toque cuánto comer para bajar, mantener o subir. Cambiá los números por los tuyos.</p><img class="calc-img" src="img/p-comida.webp" alt="Plato de pollo, arroz y ensalada con el celular al lado" loading="lazy"></div>
     <form id="calc" class="calc-f" onsubmit="return false">
       <div class="seg" id="sx"><button type="button" class="on" data-v="h">Hombre</button><button type="button" data-v="m">Mujer</button></div>
-      <div class="cf3"><label>Edad<input id="ce" type="number" inputmode="numeric" min="15" max="90" placeholder="30"></label><label>Peso (kg)<input id="cp" type="number" inputmode="decimal" min="35" max="250" placeholder="70"></label><label>Altura (cm)<input id="ca" type="number" inputmode="numeric" min="130" max="220" placeholder="170"></label></div>
+      <div class="cf3"><label>Edad<input id="ce" type="number" value="30" inputmode="numeric" min="15" max="90" placeholder="30"></label><label>Peso (kg)<input id="cp" type="number" value="70" inputmode="decimal" min="35" max="250" placeholder="70"></label><label>Altura (cm)<input id="ca" type="number" value="170" inputmode="numeric" min="130" max="220" placeholder="170"></label></div>
       <label>Actividad<select id="cx"><option value="1.2">Casi no hago ejercicio</option><option value="1.375" selected>Entreno 1 a 3 días</option><option value="1.55">Entreno 3 a 5 días</option><option value="1.725">Entreno casi todos los días</option></select></label>
       <div class="res" id="res"><div><small>Para bajar</small><b id="rb">–</b></div><div><small>Para mantener</small><b id="rm">–</b></div><div><small>Para subir</small><b id="rs">–</b></div></div>
       <p class="calc-n">Calorías por día, aproximadas. Bajar: 500 menos; subir: 300 más. <a href="notas/calorias-para-bajar.html">Cómo se calcula</a></p>
@@ -179,9 +180,14 @@ function calc(){const e=+$("ce").value,p=+$("cp").value,a=+$("ca").value,x=+$("c
  if(!(e>=15&&e<=90&&p>=35&&p<=250&&a>=130&&a<=220)){["rb","rm","rs"].forEach(i=>$(i).textContent="–");return}
  const r=10*p+6.25*a-5*e+(sx==="h"?5:-161),m=r*x,fmt=n=>f(n).toLocaleString("es-AR");
  $("rb").textContent=fmt(Math.max(m-500,sx==="h"?1500:1200));$("rm").textContent=fmt(m);$("rs").textContent=fmt(m+300)}
-["ce","cp","ca","cx"].forEach(i=>$(i).addEventListener("input",calc))})();
+["ce","cp","ca","cx"].forEach(i=>$(i).addEventListener("input",calc));calc()})();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 </script>
+<a class="fijo" id="fijo" href="/app/bienvenida">Armá tu plan gratis →</a>
+<script>(function(){const b=document.getElementById("fijo"),h=document.querySelector(".hero"),fin=document.querySelector("footer");let ph=true,pf=false;
+const u=()=>b.classList.toggle("on",!ph&&!pf);
+new IntersectionObserver(e=>{ph=e[0].isIntersecting;u()}).observe(h);
+if(fin)new IntersectionObserver(e=>{pf=e[0].isIntersecting;u()}).observe(fin)})()</script>
 </body>
 </html>
