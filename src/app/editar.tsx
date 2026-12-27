@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { contar } from "../lib/contar";
+import { crearLink } from "../lib/rutinaLink";
 import React, { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Tarjeta, toque } from "../components/ui";
 import { EJERCICIOS, type Ej, type Patron } from "../data/ejercicios";
@@ -27,11 +28,19 @@ export default function Editar() {
   const app = useApp();
   const ins = useSafeAreaInsets();
   // modo=profe: arranca de una rutina vacía para cargar la que le dio su profesor.
-  const profe = useLocalSearchParams<{ modo?: string }>().modo === "profe";
+  // modo=alumno: un profe arma la rutina para mandársela a un alumno con un link (no toca la suya).
+  const modo = useLocalSearchParams<{ modo?: string }>().modo;
+  const alumno = modo === "alumno";
+  const profe = modo === "profe" || alumno;
+  const [nombreProfe, setNombreProfe] = useState("");
+  const [link, setLink] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [err, setErr] = useState("");
+  const [copiado, setCopiado] = useState(false);
   const [plan, setPlan] = useState<Plan>(() => {
     if (!profe && app.plan) return JSON.parse(JSON.stringify(app.plan));
     const base = generarPlan({ nombre: "", objetivo: "musculo", dias: 3, nivel: 2, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
-    return { ...base, profe: true, semanas: 52, nombre: "Rutina de mi profe", regla: "Seguí lo que te indicó tu profe. Anotá los pesos de cada serie para ver tu progreso.", consejosSemana: [],
+    return { ...base, profe: true, semanas: 52, nombre: alumno ? "Rutina de entrenamiento" : "Rutina de mi profe", regla: "Seguí lo que te indicó tu profe. Anotá los pesos de cada serie para ver tu progreso.", consejosSemana: [],
       dias: [{ id: "d" + Date.now(), nombre: "Día 1", diasSemana: [1], movilidadMin: base.dias[0]?.movilidadMin || "6–8 min", movilidad: base.dias[0]?.movilidad || [], ejercicios: [] }] };
   });
   const [abierto, setAbierto] = useState<string | null>(null);
@@ -76,8 +85,15 @@ export default function Editar() {
     setPicker(null); setBusca("");
   };
   const vacio = plan.dias.every((d) => !d.ejercicios.length);
-  const guardar = () => {
-    if (vacio) return;
+  const guardar = async () => {
+    if (vacio || enviando) return;
+    if (alumno) {
+      setEnviando(true); setErr("");
+      try { setLink(await crearLink(plan, nombreProfe.trim())); contar("rutina-profe-link"); }
+      catch (e) { setErr((e as Error).message); }
+      setEnviando(false);
+      return;
+    }
     app.guardarPlan(plan);
     if (profe) { contar("rutina-profe"); router.replace("/hoy"); } else router.back();
   };
@@ -87,12 +103,30 @@ export default function Editar() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={[s.bar, { paddingTop: ins.top + 10 }]}>
         <Pressable onPress={() => router.back()} style={s.barBtn} accessibilityRole="button"><Text style={s.cancel}>Cancelar</Text></Pressable>
-        <Text style={s.barT}>{profe ? "Rutina de tu profe" : "Editar rutina"}</Text>
-        <Pressable onPress={guardar} style={s.barBtn} accessibilityRole="button"><Text style={s.save}>Guardar</Text></Pressable>
+        <Text style={s.barT}>{alumno ? "Rutina para tu alumno" : profe ? "Rutina de tu profe" : "Editar rutina"}</Text>
+        <Pressable onPress={guardar} style={s.barBtn} accessibilityRole="button"><Text style={s.save}>{link ? "" : alumno ? "Crear link" : "Guardar"}</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 80 }} keyboardShouldPersistTaps="handled">
         <View style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
-          {profe ? (
+          {link ? (
+            <View>
+              <Text style={s.listoT}>¡Listo! 🎉</Text>
+              <Text style={s.ayuda}>Mandale este link a tu alumno. Lo abre, toca "Empezar con esta rutina" y ya entrena con Plena: anota sus kilos, tiene el cronómetro de descanso y ve cuánto mejora.</Text>
+              <View style={s.linkBox}><Text selectable style={s.linkT}>{link}</Text></View>
+              <Boton onPress={() => { contar("rutina-profe-whatsapp"); Linking.openURL("https://wa.me/?text=" + encodeURIComponent("Te armé tu rutina en Plena 💪 Abrila acá y anotá tus kilos en cada serie: " + link)); }}>Mandar por WhatsApp</Boton>
+              <Boton tipo="borde" onPress={async () => { try { if (Platform.OS === "web") await navigator.clipboard.writeText(link); setCopiado(true); } catch { setCopiado(false); } }}>{copiado ? "¡Copiado!" : "Copiar link"}</Boton>
+              <Boton tipo="borde" onPress={() => { setLink(""); setCopiado(false); }}>Armar otra para otro alumno</Boton>
+              <Text style={s.ayuda}>Tip: para otro alumno podés cambiar solo lo que haga falta y crear un link nuevo. Cada link es una rutina distinta.</Text>
+            </View>
+          ) : null}
+          {link ? null : <>
+          {alumno ? (
+            <View>
+              <Text style={s.ayuda}>Armá la rutina como se la pasarías a tu alumno: los días, qué días de la semana tocan y los ejercicios con series, repeticiones y descanso. Al final te damos un link para mandársela por WhatsApp.</Text>
+              <Text style={s.lbl}>Tu nombre (lo ve tu alumno)</Text>
+              <TextInput value={nombreProfe} onChangeText={(v) => setNombreProfe(v.slice(0, 40))} placeholder="Ej.: Profe Juli" placeholderTextColor={C.soft} style={s.input} />
+            </View>
+          ) : profe ? (
             <Text style={s.ayuda}>Copiá la rutina que te pasó tu profe: armá los días, marcá qué días de la semana tocan y agregá los ejercicios con sus series, repeticiones y descanso. Tocá un ejercicio para cambiar sus datos.</Text>
           ) : null}
           {app.datos.fuente === "agustin" && !profe ? (
@@ -165,8 +199,10 @@ export default function Editar() {
             </Tarjeta>
           ))}
           <Boton tipo="borde" onPress={() => cambiar((p) => { p.dias.push({ id: "d" + Date.now(), nombre: "Día nuevo", diasSemana: [], movilidadMin: "6–8 min", movilidad: p.dias[0]?.movilidad || [], ejercicios: [] }); })}>+ Agregar día</Boton>
-          {vacio ? <Text style={s.ayuda}>Agregá al menos un ejercicio para guardar.</Text> : null}
-          <Boton disabled={vacio} onPress={guardar}>{profe ? "Guardar mi rutina" : "Guardar cambios"}</Boton>
+          {vacio ? <Text style={s.ayuda}>Agregá al menos un ejercicio para {alumno ? "crear el link" : "guardar"}.</Text> : null}
+          {err ? <Text style={s.nota}>{err}</Text> : null}
+          <Boton disabled={vacio || enviando} onPress={guardar}>{alumno ? (enviando ? "Creando el link…" : "Crear link para mi alumno") : profe ? "Guardar mi rutina" : "Guardar cambios"}</Boton>
+          </>}
         </View>
       </ScrollView>
 
@@ -226,6 +262,9 @@ const s = StyleSheet.create({
   miniT: { color: C.ink, fontFamily: F.fuerte, fontSize: 16 },
   add: { minHeight: 48, justifyContent: "center", marginTop: 4 },
   addT: { color: C.acc, fontFamily: F.fuerte, fontSize: 15 },
+  listoT: { color: C.acc, fontFamily: F.titulo, fontSize: 40, marginBottom: 6 },
+  linkBox: { backgroundColor: C.card, borderRadius: 12, borderWidth: 2, borderColor: C.acc, padding: 14, marginVertical: 12 },
+  linkT: { color: C.ink, fontFamily: F.medio, fontSize: 16 },
   ayuda: { color: C.soft, fontFamily: F.texto, fontSize: 14, lineHeight: 20, marginBottom: 12 },
   datos: { backgroundColor: C.card2, borderRadius: 12, padding: 12, marginTop: 6, marginBottom: 6 },
   inputC: { color: C.ink, fontFamily: F.medio, fontSize: 16, backgroundColor: C.card, borderRadius: 10, borderWidth: 2, borderColor: C.line, paddingHorizontal: 10, paddingVertical: 8, marginTop: 4 },

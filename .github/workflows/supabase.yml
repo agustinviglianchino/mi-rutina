@@ -30,10 +30,13 @@ jobs:
         env:
           TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          jq -n --rawfile q supabase/sql/001_pro.sql '{query:$q}' > /tmp/q.json
-          code=$(curl -s -o /tmp/r.txt -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
-            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data @/tmp/q.json)
-          cat /tmp/r.txt; echo; test "$code" -lt 300
+          for f in supabase/sql/*.sql; do
+            echo "== $f"
+            jq -n --rawfile q "$f" '{query:$q}' > /tmp/q.json
+            code=$(curl -s -o /tmp/r.txt -w "%{http_code}" -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
+              -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data @/tmp/q.json)
+            cat /tmp/r.txt; echo; test "$code" -lt 300
+          done
 
       - name: Configurar a dónde vuelve el link del mail
         env:
@@ -50,3 +53,4 @@ jobs:
         run: |
           npx -y supabase@latest functions deploy pro --remote="$REF" --no-verify-jwt --use-api --yes
           npx -y supabase@latest functions deploy mp-webhook --remote="$REF" --no-verify-jwt --use-api --yes
+          npx -y supabase@latest functions deploy rutina --remote="$REF" --no-verify-jwt --use-api --yes

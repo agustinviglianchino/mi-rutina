@@ -32,7 +32,7 @@ export async function usuario(req: Request): Promise<{ id: string; email: string
 }
 
 // Las claves nuevas (sb_…) van solo en "apikey"; las viejas (JWT) también como Bearer.
-const db: Record<string, string> = SR.startsWith("sb_")
+export const db: Record<string, string> = SR.startsWith("sb_")
   ? { apikey: SR, "Content-Type": "application/json" }
   : { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 export async function leerSuscripcion(uid: string) {
