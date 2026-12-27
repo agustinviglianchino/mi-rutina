@@ -298,3 +298,4 @@ nav .btn{white-space:nowrap}
  .final{padding:52px 20px}
  .profes-ej .al:nth-child(3){display:none}
 }
+.quien img.cara{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--or)}
