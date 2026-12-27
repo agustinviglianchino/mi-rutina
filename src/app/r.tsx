@@ -6,26 +6,33 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Tarjeta } from "../components/ui";
 import { contar } from "../lib/contar";
 import { DIAS } from "../lib/fechas";
-import { leerRutina } from "../lib/rutinaLink";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { leerRutina, vincular, type RutinaLeida } from "../lib/rutinaLink";
 import { usePro } from "../lib/proCtx";
 import { useApp } from "../lib/store";
 import { C, F } from "../lib/tema";
-import type { Plan } from "../lib/tipos";
+export const MI_PROFE = "plena.miProfe.v1";
 
 export default function RutinaDelProfe() {
   const app = useApp();
   const pro = usePro();
   const ins = useSafeAreaInsets();
   const c = String(useLocalSearchParams<{ c?: string }>().c || "");
-  const [r, setR] = useState<{ plan: Plan; profe: string | null } | null>(null);
+  const [r, setR] = useState<RutinaLeida | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!c) { setError("Falta el código de la rutina. Pedile a tu profe que te mande el link de nuevo."); return; }
     leerRutina(c).then((x) => { setR(x); contar("rutina-profe-abierta"); }).catch((e) => setError(e.message));
   }, [c]);
-  const empezar = () => {
+  const empezar = async () => {
     if (!r) return;
     app.guardarPlan({ ...r.plan, profe: true, semanas: 52 });
+    // Si es un alumno del panel de un profe: guardamos el código para recibir los cambios de rutina y anotarlo con su cuenta.
+    if (r.alumno) {
+      let vinc = false;
+      if (pro.sesion) vinc = await vincular(c, pro.sesion.access).catch(() => false);
+      await AsyncStorage.setItem(MI_PROFE, JSON.stringify({ codigo: c, actualizada: r.actualizada || "", vinculado: vinc }));
+    }
     contar("rutina-profe-empezada");
     // Sin cuenta, le ofrecemos crearla para no perder la rutina (puede decir "Ahora no").
     router.replace(pro.sesion ? "/hoy" : "/cuenta?nuevo=1&volver=/hoy");
@@ -45,7 +52,7 @@ export default function RutinaDelProfe() {
         {r ? (
           <View>
             <Text style={s.chip}>📋 RUTINA DE TU PROFE</Text>
-            <Text style={s.h2}>{r.profe ? r.profe + " te mandó tu rutina" : "Te mandaron tu rutina"}</Text>
+            <Text style={s.h2}>{r.profe ? (r.alumno ? r.alumno + ", " : "") + r.profe + " te mandó tu rutina" : "Te mandaron tu rutina"}</Text>
             <Text style={s.p}>{r.plan.nombre} · {r.plan.dias.length} {r.plan.dias.length === 1 ? "día" : "días"} · {total} {total === 1 ? "ejercicio" : "ejercicios"}. Con Plena anotás los kilos de cada serie, tenés el cronómetro de descanso y ves cuánto mejorás.</Text>
             {r.plan.dias.map((d) => (
               <Tarjeta key={d.id}>

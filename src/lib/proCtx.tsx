@@ -5,11 +5,12 @@ import { router } from "expo-router";
 import { AppState } from "react-native";
 import { diasDePrueba } from "./config";
 import { bajarRespaldo, proGuardado, sesionDesdeLink, salir as cerrarSesion, sesionActual, subirRespaldo, verificarPro, type EstadoPro, type Sesion } from "./pro";
+import { leerRutina, vincular } from "./rutinaLink";
 import { useApp } from "./store";
 
 const KP = "plena.primerUso.v1";
 type Ctx = {
-  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; totalPrueba: number; bloqueado: boolean; avisoLink: string;
+  listo: boolean; sesion: Sesion | null; estado: EstadoPro; diasPrueba: number; totalPrueba: number; bloqueado: boolean; avisoLink: string; avisoProfe: string;
   entro: (s: Sesion) => Promise<void>; revisar: () => Promise<EstadoPro>; salir: () => Promise<void>;
 };
 const Contexto = createContext<Ctx | null>(null);
@@ -72,10 +73,33 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [app.datos, app.listo, sesion, estado]);
 
+  // Alumno de un profe: lo anotamos con su cuenta y le bajamos la rutina cuando el profe la cambia.
+  const KMP = "plena.miProfe.v1";
+  const [avisoProfe, setAvisoProfe] = useState("");
+  useEffect(() => {
+    if (!app.listo) return;
+    (async () => {
+      let mp: { codigo: string; actualizada: string; vinculado: boolean } | null = null;
+      try { mp = JSON.parse((await AsyncStorage.getItem(KMP)) || "null"); } catch {}
+      if (!mp) return;
+      if (sesion && !mp.vinculado && (await vincular(mp.codigo, sesion.access).catch(() => false))) {
+        mp = { ...mp, vinculado: true }; await AsyncStorage.setItem(KMP, JSON.stringify(mp));
+      }
+      if (!app.plan?.profe) return; // si después se armó otra rutina, no se la pisamos
+      const r = await leerRutina(mp.codigo).catch(() => null);
+      if (r?.actualizada && r.actualizada !== mp.actualizada) {
+        app.guardarPlan({ ...r.plan, profe: true, semanas: 52 });
+        await AsyncStorage.setItem(KMP, JSON.stringify({ ...mp, actualizada: r.actualizada }));
+        setAvisoProfe((r.profe || "Tu profe") + " actualizó tu rutina.");
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [app.listo, sesion?.uid]);
+
   const salir = useCallback(async () => { await cerrarSesion(); setSesion(null); setEstado("ninguna"); }, []);
   const totalPrueba = diasDePrueba(primer);
   const diasPrueba = Math.max(0, totalPrueba - Math.floor((Date.now() - primer) / 864e5));
   const bloqueado = listo && estado !== "activo" && diasPrueba <= 0;
-  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, entro, revisar, salir]);
+  const v = useMemo(() => ({ listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, avisoProfe, entro, revisar, salir }), [listo, sesion, estado, diasPrueba, totalPrueba, bloqueado, avisoLink, avisoProfe, entro, revisar, salir]);
   return <Contexto.Provider value={v}>{children}</Contexto.Provider>;
 }

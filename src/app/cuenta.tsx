@@ -64,6 +64,7 @@ export default function Cuenta() {
             </Tarjeta>
             {ok ? <Text style={s.ok}>{ok}</Text> : null}
             <Boton onPress={seguir}>Seguir</Boton>
+            <Boton tipo="borde" onPress={() => router.push("/profe")}>🏋️ Panel del profe</Boton>
             <Boton tipo="borde" onPress={() => { setModo("nueva"); setClave(""); setOk(""); setMsg(""); }}>Cambiar contraseña</Boton>
             <Pressable onPress={async () => { await pro.salir(); setModo("entrar"); }} style={{ minHeight: 44, justifyContent: "center" }}><Text style={s.link}>Cerrar sesión</Text></Pressable>
           </View>

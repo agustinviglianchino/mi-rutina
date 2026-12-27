@@ -54,3 +54,4 @@ jobs:
           npx -y supabase@latest functions deploy pro --remote="$REF" --no-verify-jwt --use-api --yes
           npx -y supabase@latest functions deploy mp-webhook --remote="$REF" --no-verify-jwt --use-api --yes
           npx -y supabase@latest functions deploy rutina --remote="$REF" --no-verify-jwt --use-api --yes
+          npx -y supabase@latest functions deploy profe --remote="$REF" --no-verify-jwt --use-api --yes

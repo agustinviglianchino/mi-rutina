@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { contar } from "../lib/contar";
+import { profeDetalle, profeRutina } from "../lib/profe";
 import { crearLink } from "../lib/rutinaLink";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Boton, Tarjeta, toque } from "../components/ui";
@@ -29,8 +30,11 @@ export default function Editar() {
   const ins = useSafeAreaInsets();
   // modo=profe: arranca de una rutina vacía para cargar la que le dio su profesor.
   // modo=alumno: un profe arma la rutina para mandársela a un alumno con un link (no toca la suya).
-  const modo = useLocalSearchParams<{ modo?: string }>().modo;
-  const alumno = modo === "alumno";
+  // modo=panel: el profe arma o cambia la rutina de un alumno de su panel (le llega sola).
+  const q = useLocalSearchParams<{ modo?: string; id?: string }>();
+  const modo = q.modo;
+  const panel = modo === "panel";
+  const alumno = modo === "alumno" || panel;
   const profe = modo === "profe" || alumno;
   const [nombreProfe, setNombreProfe] = useState("");
   const [link, setLink] = useState("");
@@ -43,6 +47,11 @@ export default function Editar() {
     return { ...base, profe: true, semanas: 52, nombre: alumno ? "Rutina de entrenamiento" : "Rutina de mi profe", regla: "Seguí lo que te indicó tu profe. Anotá los pesos de cada serie para ver tu progreso.", consejosSemana: [],
       dias: [{ id: "d" + Date.now(), nombre: "Día 1", diasSemana: [1], movilidadMin: base.dias[0]?.movilidadMin || "6–8 min", movilidad: base.dias[0]?.movilidad || [], ejercicios: [] }] };
   });
+  const [nombreAlumno, setNombreAlumno] = useState("");
+  useEffect(() => {
+    if (!panel || !q.id) return;
+    profeDetalle(String(q.id)).then((d) => { setNombreAlumno(d.alumno.nombre); if (d.rutina) setPlan(d.rutina); }).catch((e) => setErr((e as Error).message));
+  }, [panel, q.id]);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ dia: number; idx: number | null; patron: Patron | null } | null>(null);
   const [busca, setBusca] = useState("");
@@ -87,6 +96,13 @@ export default function Editar() {
   const vacio = plan.dias.every((d) => !d.ejercicios.length);
   const guardar = async () => {
     if (vacio || enviando) return;
+    if (panel) {
+      setEnviando(true); setErr("");
+      try { await profeRutina(String(q.id), plan); contar("profe-rutina"); router.replace(`/alumno?id=${q.id}`); }
+      catch (e) { setErr((e as Error).message); }
+      setEnviando(false);
+      return;
+    }
     if (alumno) {
       setEnviando(true); setErr("");
       try { setLink(await crearLink(plan, nombreProfe.trim())); contar("rutina-profe-link"); }
@@ -103,8 +119,8 @@ export default function Editar() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={[s.bar, { paddingTop: ins.top + 10 }]}>
         <Pressable onPress={() => router.back()} style={s.barBtn} accessibilityRole="button"><Text style={s.cancel}>Cancelar</Text></Pressable>
-        <Text style={s.barT}>{alumno ? "Rutina para tu alumno" : profe ? "Rutina de tu profe" : "Editar rutina"}</Text>
-        <Pressable onPress={guardar} style={s.barBtn} accessibilityRole="button"><Text style={s.save}>{link ? "" : alumno ? "Crear link" : "Guardar"}</Text></Pressable>
+        <Text style={s.barT} numberOfLines={1}>{panel ? (nombreAlumno ? "Rutina de " + nombreAlumno : "Rutina del alumno") : alumno ? "Rutina para tu alumno" : profe ? "Rutina de tu profe" : "Editar rutina"}</Text>
+        <Pressable onPress={guardar} style={s.barBtn} accessibilityRole="button"><Text style={s.save}>{link ? "" : panel ? (enviando ? "…" : "Guardar") : alumno ? "Crear link" : "Guardar"}</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 80 }} keyboardShouldPersistTaps="handled">
         <View style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
@@ -120,7 +136,9 @@ export default function Editar() {
             </View>
           ) : null}
           {link ? null : <>
-          {alumno ? (
+          {panel ? (
+            <Text style={s.ayuda}>Armá los días, qué días de la semana tocan y los ejercicios con series, repeticiones, descanso y peso. Al guardar, si tu alumno ya tiene la rutina, le llega el cambio solo la próxima vez que abre Plena.</Text>
+          ) : alumno ? (
             <View>
               <Text style={s.ayuda}>Armá la rutina como se la pasarías a tu alumno: los días, qué días de la semana tocan y los ejercicios con series, repeticiones y descanso. Al final te damos un link para mandársela por WhatsApp.</Text>
               <Text style={s.lbl}>Tu nombre (lo ve tu alumno)</Text>
@@ -199,9 +217,9 @@ export default function Editar() {
             </Tarjeta>
           ))}
           <Boton tipo="borde" onPress={() => cambiar((p) => { p.dias.push({ id: "d" + Date.now(), nombre: "Día nuevo", diasSemana: [], movilidadMin: "6–8 min", movilidad: p.dias[0]?.movilidad || [], ejercicios: [] }); })}>+ Agregar día</Boton>
-          {vacio ? <Text style={s.ayuda}>Agregá al menos un ejercicio para {alumno ? "crear el link" : "guardar"}.</Text> : null}
+          {vacio ? <Text style={s.ayuda}>Agregá al menos un ejercicio para {alumno && !panel ? "crear el link" : "guardar"}.</Text> : null}
           {err ? <Text style={s.nota}>{err}</Text> : null}
-          <Boton disabled={vacio || enviando} onPress={guardar}>{alumno ? (enviando ? "Creando el link…" : "Crear link para mi alumno") : profe ? "Guardar mi rutina" : "Guardar cambios"}</Boton>
+          <Boton disabled={vacio || enviando} onPress={guardar}>{panel ? (enviando ? "Guardando…" : "Guardar rutina del alumno") : alumno ? (enviando ? "Creando el link…" : "Crear link para mi alumno") : profe ? "Guardar mi rutina" : "Guardar cambios"}</Boton>
           </>}
         </View>
       </ScrollView>

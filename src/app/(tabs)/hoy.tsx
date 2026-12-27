@@ -8,6 +8,7 @@ import { Festejo, ParaTuRutina, Recordatorio } from "../../components/Logros";
 import { EjercicioCard } from "../../components/EjercicioCard";
 import { Boton, Fila, Seccion, Tarjeta, toque } from "../../components/ui";
 import { DIAS, hoyISO } from "../../lib/fechas";
+import { usePro } from "../../lib/proCtx";
 import { useApp } from "../../lib/store";
 import { C, F } from "../../lib/tema";
 import { sugerir } from "../../lib/progresion";
@@ -17,6 +18,7 @@ const CARAS = ["😫", "😕", "😐", "🙂", "💪"];
 
 export default function Hoy() {
   const app = useApp();
+  const pro = usePro();
   const timer = useTimer();
   const ins = useSafeAreaInsets();
 
@@ -151,7 +153,7 @@ export default function Hoy() {
         <View style={s.semana}>
           <Text style={s.semanaT}>
             <Text style={{ fontFamily: F.fuerte }}>
-              {plan.profe ? `Semana ${sem} con la rutina de tu profe.` : `Semana ${sem} de ${plan.semanas}.`}{" "}
+              {plan.profe ? `${pro.avisoProfe ? "🔄 " + pro.avisoProfe + " " : ""}Semana ${sem} con la rutina de tu profe.` : `Semana ${sem} de ${plan.semanas}.`}{" "}
             </Text>
             {plan.profe ? "Anotá los kilos de cada serie para ver cuánto mejorás." : plan.consejosSemana[sem - 1] || ""}
           </Text>

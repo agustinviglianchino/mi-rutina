@@ -61,8 +61,8 @@ export default function Bienvenida() {
             <Text style={s.p}>Elegí una. Después podés cambiar la rutina cuando quieras.</Text>
             <Op on={false} e="✨" t="Armame una rutina" d="Te hacemos 8 preguntas y Plena arma tu plan en 2 minutos." onPress={() => setPaso(1)} />
             <Op on={false} e="📋" t="Tengo la rutina de mi profe" d="Cargala vos y usá la app para anotar pesos, descansos y tu progreso." onPress={() => { contar("rutina-profe-inicio"); router.push("/editar?modo=profe"); }} />
-            <Pressable onPress={() => { contar("rutina-profe-soyprofe"); router.push("/editar?modo=alumno"); }} accessibilityRole="button" style={{ marginTop: 22, minHeight: 44, justifyContent: "center" }}>
-              <Text style={[s.opT, { color: C.acc, textAlign: "center" }]}>¿Sos profe? Armá la rutina de tu alumno y mandásela por WhatsApp →</Text>
+            <Pressable onPress={() => { contar("rutina-profe-soyprofe"); router.push("/profe"); }} accessibilityRole="button" style={{ marginTop: 22, minHeight: 44, justifyContent: "center" }}>
+              <Text style={[s.opT, { color: C.acc, textAlign: "center" }]}>¿Sos profe? Armá la rutina de tus alumnos y seguí su progreso →</Text>
             </Pressable>
           </View>
         ) : null}
