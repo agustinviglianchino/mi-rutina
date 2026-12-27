@@ -15,7 +15,7 @@ async function llamar(cuerpo: object) {
 export async function crearLink(plan: Plan, profe: string): Promise<string> {
   const { ok, j } = await llamar({ accion: "guardar", plan, profe });
   if (!ok || !j.codigo) throw new Error("No pudimos crear el link. Revisá la conexión y probá de nuevo.");
-  return baseApp() + "/r?c=" + j.codigo;
+  return baseApp() + "/r/?c=" + j.codigo;
 }
 
 /** Baja la rutina de un link. */

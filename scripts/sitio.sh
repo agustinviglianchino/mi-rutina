@@ -9,6 +9,8 @@ rm -rf sitio && mkdir sitio
 cp -r web/. sitio/
 cp -r dist sitio/app
 rm -f sitio/app/404.html sitio/app/robots.txt
+# El link que el profe le manda al alumno (/app/r/?c=CODIGO) abre directo.
+mkdir -p sitio/app/r && cp dist/index.html sitio/app/r/index.html
 # Una sola página 404 para todo el sitio (GitHub Pages usa solo la de la raíz):
 # si la dirección es de la app, carga la app; si viene de la dirección vieja
 # (/plan, /comida…) la lleva a /app/…; si no, vuelve al inicio.
