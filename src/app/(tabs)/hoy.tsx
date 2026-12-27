@@ -151,9 +151,9 @@ export default function Hoy() {
         <View style={s.semana}>
           <Text style={s.semanaT}>
             <Text style={{ fontFamily: F.fuerte }}>
-              Semana {sem} de {plan.semanas}.{" "}
+              {plan.profe ? `Semana ${sem} con la rutina de tu profe.` : `Semana ${sem} de ${plan.semanas}.`}{" "}
             </Text>
-            {plan.consejosSemana[sem - 1] || ""}
+            {plan.profe ? "Anotá los kilos de cada serie para ver cuánto mejorás." : plan.consejosSemana[sem - 1] || ""}
           </Text>
         </View>
 

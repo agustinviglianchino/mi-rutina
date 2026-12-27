@@ -10,6 +10,7 @@ export type Plan = {
   version: number; nombre: string; semanas: number; actualizado: string; regla: string;
   consejosSemana: string[]; dias: Dia[]; vueltaCalma: Item[];
   cuidados: { titulo: string; items: string[] }[];
+  profe?: boolean; // rutina cargada por el usuario desde la que le dio su profesor
 };
 export type Sesion = {
   fecha: string; dia: string; hechas: Record<string, boolean[]>; mov: boolean[]; calma: boolean[];

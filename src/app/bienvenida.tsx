@@ -25,9 +25,10 @@ const Op = ({ on, onPress, t, d, e }: { on: boolean; onPress: () => void; t: str
 export default function Bienvenida() {
   const app = useApp();
   const ins = useSafeAreaInsets();
-  const [paso, setPaso] = useState(1);
   // Desde la web se puede llegar con el objetivo ya elegido: /app/bienvenida?obj=grasa&nivel=1
   const q = useLocalSearchParams<{ obj?: string; nivel?: string }>();
+  // Paso 0: elegir entre que Plena arme la rutina o cargar la del profe (si viene de la web con objetivo, se saltea).
+  const [paso, setPaso] = useState(q.obj ? 1 : 0);
   const objIni: Objetivo = (OBJETIVOS.some((o) => o.id === q.obj) && !OBJETIVOS.find((o) => o.id === q.obj)?.deporte ? q.obj : "musculo") as Objetivo;
   const nivelIni = (q.nivel === "2" ? 2 : q.nivel === "3" ? 3 : 1) as 1 | 2 | 3;
   const [p, setP] = useState<Perfil>({ nombre: "", objetivo: objIni, dias: 3, nivel: nivelIni, lugar: "gym", cuidar: [], deporte: "ninguno", nivelDeporte: "amateur", temporada: "pretemporada" });
@@ -41,7 +42,7 @@ export default function Bienvenida() {
   const set = (x: Partial<Perfil>) => setP({ ...p, ...x });
   const fin = () => { app.crearPlan(p); contar("rutina-creada"); router.replace("/hoy"); };
   const pasos = 9;
-  const atras = () => paso <= 1 ? (router.canGoBack() ? router.back() : router.replace("/")) : setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
+  const atras = () => paso === 1 && !q.obj ? setPaso(0) : paso <= 1 ? (router.canGoBack() ? router.back() : router.replace("/")) : setPaso(paso === 4 && !conDeporte ? 2 : paso - 1);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: ins.top + 24, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
@@ -53,6 +54,15 @@ export default function Bienvenida() {
           </View>
         ) : null}
 
+        {paso === 0 ? (
+          <View>
+            <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} accessibilityRole="button" style={[s.atras, { marginBottom: 12 }]}><Text style={s.atrasT}>‹ Atrás</Text></Pressable>
+            <Text style={s.h2}>¿Cómo querés arrancar?</Text>
+            <Text style={s.p}>Elegí una. Después podés cambiar la rutina cuando quieras.</Text>
+            <Op on={false} e="✨" t="Armame una rutina" d="Te hacemos 8 preguntas y Plena arma tu plan en 2 minutos." onPress={() => setPaso(1)} />
+            <Op on={false} e="📋" t="Tengo la rutina de mi profe" d="Cargala vos y usá la app para anotar pesos, descansos y tu progreso." onPress={() => { contar("rutina-profe-inicio"); router.push("/editar?modo=profe"); }} />
+          </View>
+        ) : null}
         {paso === 1 ? (
           <View>
             <Text style={s.h2}>¿Cómo te llamás?</Text>
