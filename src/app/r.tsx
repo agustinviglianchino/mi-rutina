@@ -43,7 +43,7 @@ export default function RutinaDelProfe() {
           <View>
             <Text style={s.chip}>📋 RUTINA DE TU PROFE</Text>
             <Text style={s.h2}>{r.profe ? r.profe + " te mandó tu rutina" : "Te mandaron tu rutina"}</Text>
-            <Text style={s.p}>{r.plan.nombre} · {r.plan.dias.length} {r.plan.dias.length === 1 ? "día" : "días"} · {total} ejercicios. Con Plena anotás los kilos de cada serie, tenés el cronómetro de descanso y ves cuánto mejorás.</Text>
+            <Text style={s.p}>{r.plan.nombre} · {r.plan.dias.length} {r.plan.dias.length === 1 ? "día" : "días"} · {total} {total === 1 ? "ejercicio" : "ejercicios"}. Con Plena anotás los kilos de cada serie, tenés el cronómetro de descanso y ves cuánto mejorás.</Text>
             {r.plan.dias.map((d) => (
               <Tarjeta key={d.id}>
                 <Text style={s.dia}>{d.nombre}</Text>
