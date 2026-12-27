@@ -61,6 +61,8 @@ Deno.serve(async (req) => {
     }
     return json({ error: "accion" }, 400);
   } catch (e) {
-    return json({ error: String((e as Error).message || e).startsWith("plan") ? "plan" : "error" }, 400);
+    const m = String((e as Error).message || e);
+    console.error("rutina", m);
+    return json({ error: m.startsWith("plan") ? "plan" : "error", detalle: m.slice(0, 160) }, 400);
   }
 });
