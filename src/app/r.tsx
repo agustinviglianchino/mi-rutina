@@ -7,12 +7,14 @@ import { Boton, Tarjeta } from "../components/ui";
 import { contar } from "../lib/contar";
 import { DIAS } from "../lib/fechas";
 import { leerRutina } from "../lib/rutinaLink";
+import { usePro } from "../lib/proCtx";
 import { useApp } from "../lib/store";
 import { C, F } from "../lib/tema";
 import type { Plan } from "../lib/tipos";
 
 export default function RutinaDelProfe() {
   const app = useApp();
+  const pro = usePro();
   const ins = useSafeAreaInsets();
   const c = String(useLocalSearchParams<{ c?: string }>().c || "");
   const [r, setR] = useState<{ plan: Plan; profe: string | null } | null>(null);
@@ -25,7 +27,8 @@ export default function RutinaDelProfe() {
     if (!r) return;
     app.guardarPlan({ ...r.plan, profe: true, semanas: 52 });
     contar("rutina-profe-empezada");
-    router.replace("/hoy");
+    // Sin cuenta, le ofrecemos crearla para no perder la rutina (puede decir "Ahora no").
+    router.replace(pro.sesion ? "/hoy" : "/cuenta?nuevo=1&volver=/hoy");
   };
   const total = r ? r.plan.dias.reduce((n, d) => n + d.ejercicios.length, 0) : 0;
   return (

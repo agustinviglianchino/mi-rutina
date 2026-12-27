@@ -1,4 +1,4 @@
-// Cuenta (con código por mail), estado de la suscripción Pro y respaldo de datos.
+// Cuenta (mail y contraseña, o link por mail), estado de la suscripción Pro y respaldo de datos.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SUPA_KEY, SUPA_URL } from "./config";
 
@@ -28,6 +28,47 @@ export async function pedirLink(email: string, volver: string) {
   }
 }
 
+const errorAuth = (status: number, j: any) => {
+  const m = String(j.msg || j.error_description || j.message || j.error || "");
+  if (status === 429) return "Muchos intentos seguidos. Esperá unos minutos y probá de nuevo.";
+  if (/invalid login credentials/i.test(m)) return "El mail o la contraseña no coinciden.";
+  if (/already registered|already exists/i.test(m)) return "Ya hay una cuenta con ese mail. Entrá con tu contraseña o tocá \"¿Te olvidaste?\".";
+  if (/password/i.test(m) && /least|short|weak/i.test(m)) return "La contraseña tiene que tener al menos 6 caracteres.";
+  if (/email/i.test(m) && /invalid/i.test(m)) return "Revisá el mail: parece que está mal escrito.";
+  if (/not confirmed/i.test(m)) return "Todavía no confirmaste tu mail. Revisá tu casilla.";
+  return "No pudimos conectar. Revisá la conexión y probá de nuevo.";
+};
+
+/** Crea la cuenta con mail y contraseña y deja la sesión abierta. */
+export async function registrarse(email: string, clave: string): Promise<Sesion> {
+  const r = await fetch(`${SUPA_URL}/auth/v1/signup`, { method: "POST", headers: h(), body: JSON.stringify({ email, password: clave }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(errorAuth(r.status, j));
+  // Si Supabase pide confirmar el mail, la cuenta queda creada pero sin sesión hasta que lo confirme.
+  if (!j.access_token) throw new Error("CONFIRMAR");
+  const s = deRespuesta(j); await guardar(s); return s;
+}
+
+/** Entra con mail y contraseña. */
+export async function entrarConClave(email: string, clave: string): Promise<Sesion> {
+  const r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: h(), body: JSON.stringify({ email, password: clave }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(errorAuth(r.status, j));
+  const s = deRespuesta(j); await guardar(s); return s;
+}
+
+/** Manda el mail para elegir una contraseña nueva. Al abrirlo vuelve a `volver`. */
+export async function recuperarClave(email: string, volver: string) {
+  const r = await fetch(`${SUPA_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(volver)}`, { method: "POST", headers: h(), body: JSON.stringify({ email }) });
+  if (!r.ok) throw new Error(errorAuth(r.status, await r.json().catch(() => ({}))));
+}
+
+/** Cambia la contraseña de la cuenta con la sesión abierta. */
+export async function cambiarClave(s: Sesion, clave: string) {
+  const r = await fetch(`${SUPA_URL}/auth/v1/user`, { method: "PUT", headers: h(s.access), body: JSON.stringify({ password: clave }) });
+  if (!r.ok) throw new Error(errorAuth(r.status, await r.json().catch(() => ({}))));
+}
+
 /** Si la página se abrió desde el link del mail, toma la sesión que viene en la dirección. */
 export async function sesionDesdeLink(): Promise<Sesion | "error" | null> {
   if (typeof location === "undefined" || !location.hash) return null;
@@ -37,6 +78,7 @@ export async function sesionDesdeLink(): Promise<Sesion | "error" | null> {
   const access = q.get("access_token"), refresh = q.get("refresh_token");
   if (!access || !refresh) return null;
   limpiar();
+  if (q.get("type") === "recovery" && typeof sessionStorage !== "undefined") sessionStorage.setItem("plena.nuevaClave", "1");
   const r = await fetch(`${SUPA_URL}/auth/v1/user`, { headers: h(access) });
   if (!r.ok) return "error";
   const u = await r.json();

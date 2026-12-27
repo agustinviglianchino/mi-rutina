@@ -83,19 +83,9 @@ export function ProPanel({ bloqueado }: { bloqueado?: boolean }) {
       {!pro.sesion ? (
         <Tarjeta>
           <Text style={s.h}>Creá tu cuenta (o entrá)</Text>
-          {!enviado ? (
-            <>
-              <Text style={s.p}>Sin contraseña: te mandamos un link al mail.</Text>
-              <TextInput style={s.in} value={mail} onChangeText={setMail} placeholder="tu@mail.com" placeholderTextColor={C.soft} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-              <Boton onPress={mandar} disabled={cargando}>Mandarme el link</Boton>
-            </>
-          ) : (
-            <>
-              <Text style={s.p}>Te mandamos un mail a <Text style={{ color: C.ink }}>{mail}</Text>. Abrilo <Text style={{ color: C.ink }}>en este mismo celular</Text> y tocá el link: volvés acá con tu cuenta lista.</Text>
-              <Text style={[s.chico, { marginTop: 8 }]}>¿No llegó? Revisá Spam o Promociones. Puede tardar un par de minutos.</Text>
-              <Pressable onPress={() => { setEnviado(false); setMsg(""); }}><Text style={s.link}>Usar otro mail o reenviar</Text></Pressable>
-            </>
-          )}
+          <Text style={s.p}>Con tu mail y una contraseña. Así el Pro y tus datos quedan en tu cuenta aunque cambies de celular.</Text>
+          <Boton onPress={() => router.push("/cuenta?nuevo=1&volver=/pro")}>Crear cuenta</Boton>
+          <Pressable onPress={() => router.push("/cuenta?volver=/pro")}><Text style={s.link}>Ya tengo cuenta: entrar</Text></Pressable>
         </Tarjeta>
       ) : !activo ? (
         <Tarjeta>

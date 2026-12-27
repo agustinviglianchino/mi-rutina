@@ -37,7 +37,7 @@ jobs:
           bash scripts/web.sh
           grep -q 'src="/prueba/_expo' dist/index.html
           # Una copia de la página por pantalla, para que se puedan abrir directo (por ejemplo, al volver de Mercado Pago).
-          for r in pro bienvenida guia test editar comida plan progreso historial r; do mkdir -p dist/$r; cp dist/index.html dist/$r/index.html; done
+          for r in pro bienvenida guia test editar comida plan progreso historial r cuenta; do mkdir -p dist/$r; cp dist/index.html dist/$r/index.html; done
           rm -f dist/404.html dist/robots.txt
 
       - name: Publicar en gh-pages/prueba

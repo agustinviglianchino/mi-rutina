@@ -1,6 +1,7 @@
 // Estado de PLENA FIT Pro para toda la app: prueba gratis, cuenta, suscripción y respaldo.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { router } from "expo-router";
 import { AppState } from "react-native";
 import { diasDePrueba } from "./config";
 import { bajarRespaldo, proGuardado, sesionDesdeLink, salir as cerrarSesion, sesionActual, subirRespaldo, verificarPro, type EstadoPro, type Sesion } from "./pro";
@@ -36,7 +37,8 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       setPrimer(p);
       const l = await sesionDesdeLink().catch(() => "error" as const);
       if (l === "error") setAvisoLink("El link venció o ya se usó. Pedí uno nuevo.");
-      else if (l) { setAvisoLink("¡Listo! Ya entraste con " + l.email + "."); entroRef.current?.(l); }
+      else if (l) { setAvisoLink("¡Listo! Ya entraste con " + l.email + "."); entroRef.current?.(l);
+        if (typeof sessionStorage !== "undefined" && sessionStorage.getItem("plena.nuevaClave")) { sessionStorage.removeItem("plena.nuevaClave"); setTimeout(() => router.push("/cuenta?nueva=1"), 300); } }
       setSesion(await sesionActual());
       setEstado(await proGuardado());
       setListo(true);
@@ -63,7 +65,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   // Respaldo automático de los datos en la cuenta (cada cambio, con 10 s de espera).
   const ultimo = useRef("");
   useEffect(() => {
-    if (!sesion || estado !== "activo" || !app.listo) return;
+    if (!sesion || !app.listo) return; // con cualquier cuenta (gratis o Pro), los datos quedan guardados
     const txt = JSON.stringify(app.datos);
     if (txt === ultimo.current) return;
     const t = setTimeout(() => { ultimo.current = txt; subirRespaldo(sesion, app.datos).catch(() => {}); }, 10_000);
