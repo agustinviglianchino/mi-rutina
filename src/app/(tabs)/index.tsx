@@ -71,7 +71,7 @@ export default function Inicio() {
           <Text style={s.marcaT}>PLENA <Text style={{ color: C.acc }}>FIT</Text></Text>
           <View style={{ flex: 1 }} />
           <Pressable onPress={() => router.push("/cuenta")} style={[s.pill, { backgroundColor: "transparent", borderWidth: 1, borderColor: C.line, marginRight: 6 }]} accessibilityRole="button" accessibilityLabel={pro.sesion ? "Mi cuenta" : "Entrar o crear cuenta"}>
-            <Text style={[s.pillT, { color: pro.sesion ? C.acc : C.soft }]}>{pro.sesion ? "👤 Mi cuenta" : "👤 Entrar"}</Text>
+            <Text style={[s.pillT, { color: pro.sesion ? C.acc : C.soft }]}>👤</Text>
           </Pressable>
           {pro.estado === "activo"
             ? <View style={s.pill}><Text style={s.pillT}>PRO</Text></View>
