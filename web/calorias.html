@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de calorías · Plena Fit</title><meta name="description" content="Calculá gratis cuántas calorías necesitás por día para bajar, mantener o subir de peso.">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=2712"></head><body>
+<nav><div class="w"><a class="logo" href="/"><img src="/img/icono.png" alt="">Plena<b>Fit</b></a>
+<ul><li><a href="/#como">Cómo funciona</a></li><li><a href="/#precio">Precio</a></li><li><a href="/profes.html">Para profes</a></li><li><a href="/tienda.html">Tienda</a></li><li><a href="/notas/">Notas</a></li></ul>
+<div class="nav-d"><a class="entrar" href="/app/cuenta">Entrar</a><a class="btn b1" href="/app/"><span class="largo">Primer mes gratis</span><span class="corto">Probar gratis</span></a></div></div></nav>
+<div class="w" style="padding-top:28px;padding-bottom:20px"><a class="volver" href="/">← Volver al inicio</a></div>
+<section class="calc-s"><div class="w">
+  <div class="calc">
+    <div><span class="chip chip-d">Calculadora gratis</span><h2 style="margin-top:16px">¿Cuántas calorías <span class="sub">necesitás?</span></h2><p>Cargá tus datos y te decimos al toque cuánto comer para bajar, mantener o subir. Cambiá los números por los tuyos.</p><img class="calc-img" src="/img/p-comida.webp" alt="Plato de pollo, arroz y ensalada con el celular al lado" loading="lazy"></div>
+    <form id="calc" class="calc-f" onsubmit="return false">
+      <div class="seg" id="sx"><button type="button" class="on" data-v="h">Hombre</button><button type="button" data-v="m">Mujer</button></div>
+      <div class="cf3"><label>Edad<input id="ce" type="number" value="30" inputmode="numeric" min="15" max="90" placeholder="30"></label><label>Peso (kg)<input id="cp" type="number" value="70" inputmode="decimal" min="35" max="250" placeholder="70"></label><label>Altura (cm)<input id="ca" type="number" value="170" inputmode="numeric" min="130" max="220" placeholder="170"></label></div>
+      <label>Actividad<select id="cx"><option value="1.2">Casi no hago ejercicio</option><option value="1.375" selected>Entreno 1 a 3 días</option><option value="1.55">Entreno 3 a 5 días</option><option value="1.725">Entreno casi todos los días</option></select></label>
+      <div class="res" id="res"><div><small>Para bajar</small><b id="rb">–</b></div><div><small>Para mantener</small><b id="rm">–</b></div><div><small>Para subir</small><b id="rs">–</b></div></div>
+      <p class="calc-n">Calorías por día, aproximadas. Bajar: 500 menos; subir: 300 más. <a href="/notas/calorias-para-bajar.html">Cómo se calcula</a></p>
+      <a class="btn" href="/app/bienvenida">Armá tu menú con estas calorías →</a>
+    </form>
+  </div>
+</div></section>
+<script>(function(){let sx="h";const $=i=>document.getElementById(i),f=n=>Math.round(n/10)*10;
+document.querySelectorAll("#sx button").forEach(b=>b.onclick=()=>{sx=b.dataset.v;document.querySelectorAll("#sx button").forEach(x=>x.classList.toggle("on",x===b));calc()});
+function calc(){const e=+$("ce").value,p=+$("cp").value,a=+$("ca").value,x=+$("cx").value;
+ if(!(e>=15&&e<=90&&p>=35&&p<=250&&a>=130&&a<=220)){["rb","rm","rs"].forEach(i=>$(i).textContent="–");return}
+ const r=10*p+6.25*a-5*e+(sx==="h"?5:-161),m=r*x,fmt=n=>f(n).toLocaleString("es-AR");
+ $("rb").textContent=fmt(Math.max(m-500,sx==="h"?1500:1200));$("rm").textContent=fmt(m);$("rs").textContent=fmt(m+300)}
+["ce","cp","ca","cx"].forEach(i=>$(i).addEventListener("input",calc));calc()})();</script>
+<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll(".rv").forEach(el=>io.observe(el));</script>
+<a class="fijo" id="fijo" href="/app/bienvenida">Armá tu plan gratis →</a>
+<script>(function(){const b=document.getElementById("fijo"),vis=new Set();const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));b.classList.toggle("on",!vis.size)});document.querySelectorAll(".head,.btn,footer").forEach(el=>io.observe(el))})()</script>
+<footer><div class="w">
+  <div><div class="logo"><img src="/img/icono.png" alt="">Plena<b>Fit</b></div><p style="margin-top:10px;max-width:340px">Tu rutina y tus comidas, a tu medida. Hecho en Argentina.</p></div>
+  <div class="fcol"><b>Plena</b><a href="/app/">Armar mi plan</a><a href="/app/cuenta">Entrar a mi cuenta</a><a href="/profes.html">Para profes</a><a href="/tienda.html">Tienda</a><a href="/notas/">Notas</a></div>
+  <div class="fcol"><b>Ayuda</b><a href="/preguntas.html">Preguntas frecuentes</a><a href="https://instagram.com/plenafit.com.ar">Escribinos por Instagram</a><a href="/terminos.html">Términos y condiciones</a><a href="/privacidad.html">Política de privacidad</a></div>
+  <div class="fcol"><b>Seguinos</b><a href="https://instagram.com/plenafit.com.ar">@plenafit.com.ar</a><a href="https://instagram.com/agustinviglianchino">@agustinviglianchino</a></div>
+  <p class="fnota">Plena Fit no da consejo médico. Si tenés una lesión, una enfermedad o estás embarazada, consultá con un profesional antes de empezar. Algunos links de la tienda son de afiliado.</p>
+</div></footer>
+</body></html>
